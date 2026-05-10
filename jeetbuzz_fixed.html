@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeetbuzz Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Bebas+Neue&family=DM+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4ff;--surface:#ffffff;--surface2:#f5f7ff;--surface3:#eef1ff;
+  --border:rgba(99,102,241,0.13);--border2:rgba(99,102,241,0.25);
+  --yellow:#6366f1;--yellow-dim:rgba(99,102,241,0.1);--yellow-glow:rgba(99,102,241,0.25);
+  --orange:#7c3aed;--pink:#ec4899;--cyan:#0ea5e9;--green:#10b981;--purple:#8b5cf6;--red:#ef4444;--gold:#f59e0b;
+  --text:#1e1b4b;--text-muted:#6b7280;--text-dim:#9ca3af;
+  --radius:18px;--radius-sm:12px;--radius-xs:8px;
+  --fd:'Bebas Neue',cursive;--fb:'Outfit',sans-serif;--fbn:'Tiro Bangla',serif;--fm:'DM Mono',monospace;
+  --font-display: 'Syne', sans-serif;
+  
+  /* Calc Variables */
+  --primary: #6366f1; --primary-dark: #4f46e5; --primary-light: #eef2ff;
+  --green-light: #d1fae5; --green-dark: #065f46;
+  --red-light: #fee2e2;
+  --amber: #f59e0b; --amber-light: #fef3c7; --amber-dark: #78350f;
+}
+
+/* 🌙 DARK MODE VARIABLES */
+body.dark-mode {
+  --bg: #0f172a; --surface: #1e293b; --surface2: #334155; --surface3: #475569;
+  --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.15);
+  --text: #f8fafc; --text-muted: #cbd5e1; --text-dim: #94a3b8;
+  --primary-light: #1e293b; --green-light: #064e3b; --green-dark: #34d399;
+  --red-light: #7f1d1d; --amber-light: #78350f; --amber-dark: #fbbf24;
+}
+
+body{background:var(--bg);color:var(--text);font-family:var(--fb);min-height:100vh;overflow-x:hidden;transition: background 0.3s, color 0.3s;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 55% 40% at 10% 5%,rgba(99,102,241,0.08) 0%,transparent 55%),
+    radial-gradient(ellipse 45% 35% at 90% 95%,rgba(139,92,246,0.07) 0%,transparent 55%);}
+body.dark-mode::before{opacity: 0.5;}
+
+/* HEADER */
+.hdr{position:relative;z-index:10;background:linear-gradient(135deg,#4f46e5,#7c3aed 50%,#6366f1);border-bottom:1px solid rgba(99,102,241,0.3);box-shadow:0 2px 20px rgba(99,102,241,0.2);padding:0 1.5rem;transition: all 0.3s;}
+body.dark-mode .hdr { background: linear-gradient(135deg, #1e1b4b, #312e81, #1e1b4b); border-bottom: 1px solid rgba(255,255,255,0.05);}
+.hdr-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0.85rem 0;flex-wrap:wrap;gap:10px;}
+.logo{display:flex;align-items:center;gap:11px;}
+.logo-ic{width:42px;height:42px;background:rgba(255,255,255,0.2);border:1.5px solid rgba(255,255,255,0.4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.logo-t{font-family:var(--fd);font-size:25px;letter-spacing:0.05em;color:#ffffff;line-height:1;}
+.logo-s{font-size:10px;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.7);margin-top:2px;font-family:var(--fm);}
+.hdr-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.adm-badge{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);color:#fff;font-family:var(--fm);font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:5px 12px;border-radius:100px;}
+.adm-badge .dot{width:6px;height:6px;border-radius:50%;background:#fff;animation:bl 2s ease infinite;}
+@keyframes bl{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(0.7)}}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:var(--fb);font-size:13px;font-weight:600;padding:8px 16px;border-radius:var(--radius-xs);border:none;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.btn-p{background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;}
+.btn-p:hover{opacity:0.88;transform:translateY(-1px);}
+.btn-g{background:var(--surface);border:1.5px solid var(--border2);color:var(--text-muted);}
+.btn-g:hover{border-color:#6366f1;color:#6366f1;}
+.btn-d{background:rgba(255,68,68,0.13);border:1.5px solid rgba(255,68,68,0.28);color:var(--red);}
+.btn-d:hover{background:rgba(255,68,68,0.22);}
+.btn-c{background:rgba(0,212,255,0.12);border:1.5px solid rgba(0,212,255,0.3);color:#0ea5e9;}
+.btn-c:hover{background:rgba(0,212,255,0.2);}
+
+/* PAGE & NAV */
+.pg{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:1.5rem 1.5rem 5rem;}
+.pg-hidden{display:none;}
+.tnav{display:flex;gap:7px;margin-bottom:1.75rem;flex-wrap:wrap;}
+.nb{display:flex;align-items:center;gap:7px;padding:11px 20px;border-radius:100px;border:2px solid var(--border2);background:var(--surface);color:var(--text-muted);font-family:var(--fb);font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.nb:hover{border-color:var(--pc,var(--yellow));color:var(--pc,var(--yellow));}
+.nb.active{background:var(--pc,#6366f1);border-color:transparent;color:#fff !important;}
+
+/* ADMIN BAR */
+.abar{background:linear-gradient(135deg,rgba(99,102,241,0.07),rgba(139,92,246,0.05));border:1px solid rgba(99,102,241,0.2);border-radius:var(--radius-sm);padding:0.85rem 1.25rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem;flex-wrap:wrap;gap:8px;}
+.abar-l{display:flex;align-items:center;gap:10px;}
+.abar-lbl{font-family:var(--fm);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#6366f1;font-weight:700;}
+.abar-sub{font-size:12px;color:var(--text-muted);}
+.abar-btns{display:flex;gap:7px;flex-wrap:wrap;}
+
+/* STATS & SEARCH */
+.sbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1.75rem;}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.9rem;position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ac,var(--yellow));}
+.sc-l{font-family:var(--fm);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);font-weight:500;margin-bottom:5px;}
+.sc-v{font-family:var(--fd);font-size:26px;letter-spacing:0.03em;}
+.srch{display:flex;gap:8px;margin-bottom:1.5rem;}
+.sw{flex:1;position:relative;}
+.sw input{width:100%;background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:var(--fb);font-size:14px;padding:11px 14px 11px 40px;outline:none;transition:all 0.2s;}
+.sw input:focus{border-color:var(--yellow);box-shadow:0 0 0 4px var(--yellow-dim);}
+.si{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--text-dim);pointer-events:none;}
+
+/* CAT & BONUS GRID */
+.cg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.5rem;}
+.cb{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:100px;border:1.5px solid var(--border2);background:var(--surface);color:var(--text-muted);font-family:var(--fb);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.cb:hover{border-color:var(--cc,var(--yellow));color:var(--cc,var(--yellow));}
+.cb.active{background:var(--cc,var(--yellow));border-color:transparent;color:#0b0d1a !important;}
+.cb .cn{background:rgba(0,0,0,0.18);padding:1px 7px;border-radius:100px;font-family:var(--fm);font-size:9px;font-weight:700;color:#fff;}
+.cb.active .cn{background:rgba(0,0,0,0.22);}
+
+.bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;align-items:start;}
+.bc{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all 0.22s;height:auto;}
+.bc:hover{border-color:var(--cc,var(--yellow));transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,0.15);}
+body.dark-mode .bc:hover{box-shadow:0 8px 28px rgba(0,0,0,0.45);}
+.bc-bar{height:4px;flex-shrink:0;}
+.bc-body{padding:1.1rem 1.1rem 0.9rem;flex-grow:1;}
+.bc-tag{display:inline-flex;align-items:center;gap:4px;background:var(--surface3);border:1px solid var(--border2);border-radius:100px;font-family:var(--fm);font-size:9px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:3px 9px;margin-bottom:8px;}
+.bc-title{font-family:var(--fb);font-size:15px;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:6px;}
+.bc-period{display:inline-flex;align-items:center;gap:5px;background:var(--amber-light);border:1px solid rgba(245,158,11,0.3);border-radius:var(--radius-xs);font-family:var(--fm);font-size:10px;color:var(--amber-dark);padding:3px 9px;margin-bottom:8px;font-weight:500;}
+
+/* Expand/Collapse styles for Bonus Content */
+.bc-toggle-btn { background: var(--surface2); color: var(--primary); border: 1px solid var(--border2); padding: 7px 12px; border-radius: var(--radius-xs); font-family: var(--fb); font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; text-align: center; margin-top: 8px; transition: all 0.2s; }
+.bc-toggle-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+.bc-content-wrap { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border2); }
+.bc-content-wrap.expanded { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+.bc-content{font-family:var(--fbn);font-size:13.5px;color:var(--text-muted);line-height:1.9;white-space:pre-wrap;word-break:break-word;}
+.bc-foot{display:flex;align-items:center;gap:7px;padding:9px 1.1rem 1.1rem;border-top:1px solid var(--border);flex-wrap:wrap;flex-shrink:0;margin-top:auto;}
+
+.bcp{display:flex;align-items:center;gap:5px;background:var(--yellow-dim);border:1.5px solid rgba(255,214,0,0.22);color:var(--yellow);font-family:var(--fm);font-size:10px;font-weight:600;text-transform:uppercase;padding:6px 13px;border-radius:100px;cursor:pointer;transition:all 0.2s;}
+.bcp:hover{background:rgba(255,214,0,0.18);}
+.bcf{display:flex;align-items:center;justify-content:center;background:var(--surface2);border:1.5px solid var(--border2);color:var(--text-muted);font-size:13px;padding:5px 10px;border-radius:100px;cursor:pointer;transition:all 0.2s;}
+.bcf.active{background:rgba(245,158,11,0.15);border-color:var(--gold);color:var(--gold);}
+.bce{display:flex;align-items:center;gap:5px;background:rgba(0,212,255,0.09);border:1.5px solid rgba(0,212,255,0.18);color:var(--cyan);font-family:var(--fm);font-size:10px;font-weight:600;padding:6px 13px;border-radius:100px;cursor:pointer;transition:all 0.2s;}
+.bcd{display:flex;align-items:center;gap:5px;background:rgba(255,68,68,0.09);border:1.5px solid rgba(255,68,68,0.18);color:var(--red);font-family:var(--fm);font-size:10px;font-weight:600;padding:6px 13px;border-radius:100px;cursor:pointer;transition:all 0.2s;margin-left:auto;}
+.empty{grid-column:1/-1;text-align:center;padding:3.5rem 2rem;color:var(--text-dim);}
+
+/* ── CALCULATOR STYLES ── */
+.calc-tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.calc-tab-btn { flex: 1; min-width: 155px; padding: 13px 10px; border: 2px solid var(--border2); background: var(--surface); color: var(--text-muted); font-family: var(--fb); font-size: 13px; border-radius: var(--radius-sm); cursor: pointer; transition: all 0.2s; text-align: center; }
+.calc-tab-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.calc-tab-btn.active { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-color: transparent; color: #fff; font-weight: 600; }
+.calc-tab-btn small { opacity: 0.75; font-size: 11px; display: block; margin-top: 2px; }
+.calc-card { background: var(--surface); border: 2px solid var(--border2); border-radius: var(--radius); padding: 2rem; }
+.inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+.input-group { display: flex; flex-direction: column; gap: 7px; }
+.input-label { font-family: var(--fm); font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); font-weight: 500; }
+.input-wrap { position: relative; }
+.input-prefix { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-family: var(--fm); font-size: 17px; color: var(--primary); font-weight: 700; pointer-events: none; }
+.input-wrap input { width: 100%; background: var(--surface2); border: 2px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); font-family: var(--fm); font-size: 20px; font-weight: 600; padding: 14px 14px 14px 36px; outline: none; transition: all 0.2s; }
+.input-wrap input:focus { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 4px rgba(99,102,241,0.13); }
+.results-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 1.5rem; }
+.result-card { border-radius: var(--radius-sm); padding: 1.1rem 1rem; border: 2px solid; transition: all 0.25s; }
+.result-card.card-loss { border-color: rgba(239,68,68,0.35); background: var(--red-light); }
+.result-card.card-rate { border-color: rgba(245,158,11,0.4); background: var(--amber-light); }
+.result-card.card-bonus { border-color: rgba(16,185,129,0.4); background: var(--green-light); }
+.result-label { font-family: var(--fm); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; font-weight: 600; }
+.card-loss .result-label { color: #b91c1c; }
+.card-bonus .result-label { color: var(--green-dark); }
+.result-value { font-family: var(--fm); font-size: 22px; font-weight: 700; }
+.card-loss .result-value { color: var(--red); }
+.card-bonus .result-value { color: var(--green); }
+.rate-badge { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; font-size: 17px; font-weight: 800; background: linear-gradient(135deg, var(--amber), #f97316); color: #fff; border: 3px solid rgba(245,158,11,0.25); font-family: var(--fm); }
+.rate-badge.inactive { background: var(--surface2); color: var(--text-dim); border-color: transparent; }
+.bonus-highlight { background: linear-gradient(135deg, rgba(99,102,241,0.07), rgba(236,72,153,0.05)); border: 2px solid rgba(99,102,241,0.22); border-radius: var(--radius-sm); padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap; }
+.bonus-tag { font-family: var(--fm); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--primary); font-weight: 700; margin-bottom: 5px; }
+.bonus-desc { font-size: 13px; color: var(--text-muted); }
+.bonus-amount { font-family: var(--fm); font-size: 38px; font-weight: 800; background: linear-gradient(135deg, var(--primary), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; white-space: nowrap; }
+.bonus-amount.zero { background: none; -webkit-text-fill-color: var(--text-dim); color: var(--text-dim); }
+.tier-section { margin-top: 1.5rem; }
+.tier-label { font-family: var(--fm); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); font-weight: 600; margin-bottom: 10px; }
+.tier-rows { display: flex; flex-direction: column; gap: 8px; }
+.tier-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: var(--radius-xs); border: 2px solid var(--border2); background: var(--surface2); transition: all 0.2s; gap: 1rem; }
+.tier-row:nth-child(1) { border-left: 5px solid #a5b4fc; }
+.tier-row:nth-child(2) { border-left: 5px solid var(--primary); }
+.tier-row:nth-child(3) { border-left: 5px solid var(--primary-dark); }
+.tier-row.active-tier { background: var(--primary-light); border-color: var(--primary); border-left-width: 5px; }
+.tier-range { font-family: var(--fm); font-size: 12px; color: var(--text-muted); font-weight: 500; }
+.tier-row.active-tier .tier-range { color: var(--primary-dark); font-weight: 700; }
+.tier-rate { font-family: var(--fm); font-size: 14px; font-weight: 700; color: var(--text-dim); display: flex; align-items: center; gap: 8px; }
+.tier-row.active-tier .tier-rate { color: var(--primary); }
+.schedule-note { display: flex; gap: 10px; align-items: flex-start; background: var(--amber-light); border: 2px solid rgba(245,158,11,0.35); border-left: 5px solid var(--amber); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; padding: 13px 15px; margin-top: 1.5rem; font-size: 12.5px; color: var(--amber-dark); line-height: 1.75; }
+.panel { display: none; }
+.panel.active { display: block; }
+.canned-section { margin-top: 2rem; }
+.msg-preview-label { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); font-family: var(--fm); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.88); font-weight: 600; }
+.msg-bubble { padding: 1.5rem 1.75rem; font-family: var(--fbn); font-size: 15.5px; line-height: 2.1; color: var(--text); min-height: 130px; border-left: 5px solid var(--green); background: linear-gradient(135deg, rgba(16,185,129,0.04), rgba(99,102,241,0.02)); }
+.highlight-loss { color: var(--red); font-weight: 700; }
+.highlight-bonus { color: var(--green-dark); font-weight: 700; background: var(--green-light); padding: 2px 7px; border-radius: 5px; }
+.highlight-rate { color: var(--amber-dark); font-weight: 700; background: var(--amber-light); padding: 2px 7px; border-radius: 5px; }
+
+/* ── CANNED, SOP & LOSS ── */
+.cn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start;}
+.cn-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all 0.22s;height:auto;}
+.cn-bar{height:4px;flex-shrink:0;}
+.cn-body{padding:1.1rem;flex-grow:1;}
+.cn-tag{display:inline-flex;align-items:center;gap:4px;background:var(--surface3);border:1px solid var(--border2);border-radius:100px;font-family:var(--fm);font-size:9px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:3px 9px;margin-bottom:8px;}
+.cn-title{font-size:15px;font-weight:700;margin-bottom:8px;color:var(--text);}
+.cn-msg{font-family:var(--fbn);font-size:13px;color:var(--text-muted);line-height:1.9;white-space:pre-wrap;word-break:break-word;}
+.cn-foot{padding:8px 1.1rem 1.1rem;border-top:1px solid var(--border);display:flex;gap:7px;flex-wrap:wrap;flex-shrink:0;margin-top:auto;justify-content: space-between;} 
+.cn-foot-left { display: flex; gap: 7px; align-items: center;}
+.cn-foot-right { display: flex; gap: 7px; align-items: center;}
+
+.loss-header{background:linear-gradient(135deg,rgba(255,68,68,0.08),rgba(255,61,154,0.05));border:1px solid rgba(255,68,68,0.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin-bottom:1.75rem;}
+.loss-h-title{font-family:var(--fd);font-size:22px;letter-spacing:0.04em;color:#dc2626;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+.loss-h-sub{font-size:13px;color:var(--text-muted);}
+.loss-section{margin-bottom:2rem;}
+.loss-section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px;}
+.loss-section-title{font-family:var(--fd);font-size:19px;letter-spacing:0.04em;display:flex;align-items:center;gap:8px;}
+.lm-card{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--red);border-radius:0 var(--radius-sm) var(--radius-sm) 0;}
+.lm-body{padding:1rem 1.1rem 0.8rem;}
+.lm-text{font-family:var(--fbn);font-size:13px;color:var(--text-muted);line-height:1.9;white-space:pre-wrap;}
+.lm-foot{padding:8px 1.1rem 1rem;border-top:1px solid var(--border);display:flex;gap:7px;flex-wrap:wrap;}
+
+/* ── SCRATCHPAD ── */
+.sp-btn { position:fixed; bottom:25px; left:25px; width:55px; height:55px; border-radius:50%; background:linear-gradient(135deg, var(--primary), var(--primary-dark)); color:#fff; font-size:24px; border:none; box-shadow:0 4px 15px rgba(99,102,241,0.4); cursor:pointer; z-index:90; transition:all 0.2s; display:flex; align-items:center; justify-content:center; }
+.sp-btn:hover { transform:translateY(-3px) scale(1.05); }
+.sp-panel { position:fixed; bottom:90px; left:25px; width:320px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--radius-sm); box-shadow:0 10px 40px rgba(0,0,0,0.15); z-index:90; display:flex; flex-direction:column; overflow:hidden; transition:all 0.3s; transform-origin:bottom left; }
+.sp-panel.hidden { transform:scale(0); opacity:0; pointer-events:none; }
+.sp-hdr { background:var(--surface2); padding:12px 16px; font-family:var(--fb); font-weight:700; font-size:14px; color:var(--text); display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); }
+.sp-hdr button { background:rgba(239,68,68,0.1); border:none; color:var(--red); cursor:pointer; font-weight:bold; border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; transition:all 0.2s;}
+.sp-hdr button:hover { background:rgba(239,68,68,0.2); }
+#sp-text { height:220px; border:none; padding:15px; background:var(--surface); color:var(--text); font-family:var(--fbn); resize:none; outline:none; font-size:14.5px; line-height:1.6; }
+#sp-text::placeholder { color:var(--text-dim); }
+
+/* ── MODALS ── */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(7px);z-index:100;display:flex;align-items:center;justify-content:center;padding:1.5rem;}
+.ov.hidden{display:none;}
+.md{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:2.1rem;width:100%;max-width:500px;position:relative;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.4);}
+.md-t{font-family:var(--fbn);font-size:24px;color:var(--primary);margin-bottom:0.2rem;font-weight:700;}
+.md-s{font-size:13px;color:var(--text-muted);margin-bottom:1.5rem;}
+.md-x{position:absolute;top:1.1rem;right:1.1rem;background:var(--surface2);border:1px solid var(--border2);color:var(--text-muted);width:30px;height:30px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:0.85rem;}
+.fld label{font-family:var(--fm);font-size:11px;text-transform:uppercase;color:var(--text-muted);font-weight:600;}
+.fld input,.fld textarea,.fld select{background:var(--surface2);border:1.5px solid var(--border2);color:var(--text);border-radius:var(--radius-xs);font-family:var(--fb);font-size:14px;padding:11px 13px;outline:none;width:100%;}
+.fld textarea{min-height:110px;line-height:1.9;}
+.md-act{display:flex;gap:8px;margin-top:1.3rem;}
+.md-act .btn{flex:1;}
+
+.admin-only{display:none;}
+body.amode .admin-only{display:flex;}
+body.amode .guest-only{display:none;} /* Hides Admin login button when already logged in */
+
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:999;background:var(--surface);border-left:4px solid var(--green);padding:12px 18px;font-family:var(--fm);font-size:12px;color:var(--text);font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,0.2);}
+
+/* CATEGORY MANAGER SPECIFIC */
+.cat-li { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border:1px solid var(--border2); border-radius:10px; background:var(--surface2); margin-bottom:8px; transition:all 0.2s; }
+.cat-li:hover { border-color:var(--primary); }
+.cat-li-left { display:flex; align-items:center; gap:12px; }
+.cat-li-dot { width:14px; height:14px; border-radius:50%; }
+.cat-li-text { font-family:var(--fb); font-weight:600; font-size:15px; color:var(--text); }
+.cat-li-actions { display:flex; gap:6px; }
+.c-btn { border:1px solid var(--border2); background:var(--surface); color:var(--text); border-radius:50%; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s;}
+.c-btn:hover { background:var(--surface3); }
+.c-btn.del { border-color:rgba(239,68,68,0.3); background:var(--red-light); color:var(--red); }
+
+.c-swatch { width:34px; height:34px; border-radius:50%; cursor:pointer; transition:all 0.2s; position:relative; }
+.c-swatch.active { transform:scale(1.15); box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--primary); z-index:2; }
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="logo">
+      <div class="logo-ic">🎰</div>
+      <div><div class="logo-t">JEETBUZZ BONUS</div><div class="logo-s">Bonus Management</div></div>
+    </div>
+    <div class="hdr-r">
+      <button class="btn" id="lang-btn" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="toggleLang()">🌐 BN</button>
+      <button class="btn" id="theme-btn" style="background:rgba(255,255,255,0.2);color:#fff;font-size:16px;" onclick="toggleTheme()">🌙</button>
+      
+      <div class="adm-badge admin-only"><span class="dot"></span>ADMIN</div>
+      <button class="btn admin-only" style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.4);color:#fff;" onclick="logoutA()">🔒 লগআউট</button>
+      <button class="btn guest-only" style="background:#fff;color:#6366f1;font-weight:700;" onclick="showLogin()">🔑 Admin</button>
+    </div>
+  </div>
+</header>
+
+<div style="max-width:1200px; margin: 1.5rem auto 0; padding: 0 1.5rem;">
+  <div class="tnav">
+    <button class="nb active" id="nav-bonus" style="--pc:#ffd600" onclick="goPage('bonus')"><span>🎁</span>সব বোনাস</button>
+    <button class="nb" id="nav-calc" style="--pc:#10b981" onclick="goPage('calc')"><span>🧮</span>ক্যালকুলেটর</button>
+    <button class="nb" id="nav-canned" style="--pc:#ff3d9a" onclick="goPage('canned')"><span>📌</span>Important Canned</button>
+    <button class="nb" id="nav-loss" style="--pc:#ff4444" onclick="goPage('loss')"><span>❓</span>লস বোনাস কেনো পাইনি</button>
+    <button class="nb" id="nav-sop" style="--pc:#3b82f6" onclick="goPage('sop')"><span>📚</span>JEETBUZZ SOP</button>
+
+    <div id="dynamic-tabs-container" style="display: contents;"></div>
+
+    <button class="nb admin-only" style="--pc:#6366f1; border: 2px dashed var(--border2);" onclick="showCustomTabModal()"><span>➕</span> Add Tab</button>
+
+    <button class="nb" id="nav-fav" style="--pc:#f59e0b; margin-left:auto;" onclick="goPage('fav')"><span>⭐</span>Favorites</button>
+  </div>
+</div>
+
+<div id="pg-bonus" class="pg">
+  <div class="abar admin-only">
+    <div class="abar-l"><span style="font-size:18px;">⚡</span><div><div class="abar-lbl">Admin Panel</div><div class="abar-sub">বোনাস ও ক্যাটাগরি পরিচালনা</div></div></div>
+    <div class="abar-btns">
+      <button class="btn btn-c" onclick="showCatManager()">📁 ক্যাটাগরি</button>
+      <button class="btn btn-p" onclick="showAddBonus()">➕ বোনাস যোগ</button>
+    </div>
+  </div>
+  <div class="sbar" id="sbar"></div>
+  <div class="srch"><div class="sw"><span class="si">🔍</span><input type="text" id="sinput" placeholder="বোনাসের নাম বা শব্দ (Search in Banglish/English)..." oninput="renderBonuses()"/></div></div>
+  <div class="cg" id="cgrid"></div>
+  <div class="bg" id="bgrid"><div class="empty">ডেটাবেস থেকে লোড হচ্ছে... ⏳</div></div>
+</div>
+
+<div id="pg-calc" class="pg pg-hidden">
+  <div class="calc-tabs">
+    <button class="calc-tab-btn active" onclick="switchCalcTab('ws',this)">ক্যাশব্যাক ডাবল আপ<small>স্লট / ফিশিং / লটারি / ক্র্যাশ</small></button>
+    <button class="calc-tab-btn" onclick="switchCalcTab('wa',this)">আনলিমিটেড ক্যাশব্যাক<small>সকল গেম (সাপ্তাহিক)</small></button>
+    <button class="calc-tab-btn" onclick="switchCalcTab('d',this)">সীমাহীন ক্যাশব্যাক<small>স্লট / ফিশিং / লটারি / ক্র্যাশ (দৈনিক)</small></button>
+  </div>
+
+  <div class="calc-card">
+    <div id="panel-ws" class="panel active">
+      <div class="inputs-grid">
+        <div class="input-group">
+          <div class="input-label">নিট লস (স্লট / ফিশিং / লটারি / ক্র্যাশ)</div>
+          <div class="input-wrap"><span class="input-prefix">৳</span><input type="number" id="ws-loss" placeholder="0" oninput="calc('ws')" min="0"/></div>
+        </div>
+        <div class="input-group">
+          <div class="input-label">পূর্বে প্রাপ্ত বোনাস</div>
+          <div class="input-wrap"><span class="input-prefix">৳</span><input type="number" id="ws-prev" placeholder="0" oninput="calc('ws')" min="0"/></div>
+        </div>
+      </div>
+      <div class="results-grid">
+        <div class="result-card card-loss"><div class="result-label">নেট লস</div><div class="result-value" id="ws-net">৳0</div></div>
+        <div class="result-card card-rate"><div class="result-label">প্রযোজ্য হার</div><div class="rate-badge inactive" id="ws-rate">—</div></div>
+        <div class="result-card card-bonus"><div class="result-label">ক্যাশব্যাক বোনাস</div><div class="result-value" id="ws-bonus">৳0</div></div>
+      </div>
+      <div class="bonus-highlight">
+        <div><div class="bonus-tag">আপনি পাবেন</div><div class="bonus-desc" id="ws-desc">লস এন্টার করুন হিসাব দেখতে</div></div>
+        <div class="bonus-amount zero" id="ws-big">৳0</div>
+      </div>
+      <div class="tier-section">
+        <div class="tier-label">বোনাস টায়ার</div>
+        <div class="tier-rows">
+          <div class="tier-row" id="ws-t1"><span class="tier-range">৳০ – ৳১,৫০,০০০</span><span class="tier-rate">4% বোনাস</span></div>
+          <div class="tier-row" id="ws-t2"><span class="tier-range">৳১,৫০,০০০.০১ – ৳৩,০০,০০০</span><span class="tier-rate">5% বোনাস</span></div>
+          <div class="tier-row" id="ws-t3"><span class="tier-range">৳৩,০০,০০০.০১ বা এর বেশি</span><span class="tier-rate">6% বোনাস</span></div>
+        </div>
+      </div>
+      <div class="schedule-note"><span>⏰</span><div>বুধবার রাত ১০:০০ থেকে পরের বুধবার রাত ০৯:৫৯ পর্যন্ত <strong>স্লট, ফিশিং, লটারি ও ক্র্যাশ</strong> গেমের বেটগুলো গণনা করা হবে।</div></div>
+    </div>
+
+    <div id="panel-wa" class="panel">
+      <div class="inputs-grid">
+        <div class="input-group">
+          <div class="input-label">মোট নিট লস (সকল গেম)</div>
+          <div class="input-wrap"><span class="input-prefix">৳</span><input type="number" id="wa-loss" placeholder="0" oninput="calc('wa')" min="0"/></div>
+        </div>
+        <div class="input-group">
+          <div class="input-label">অন্যান্য প্রমোশন বোনাস</div>
+          <div class="input-wrap"><span class="input-prefix">৳</span><input type="number" id="wa-prev" placeholder="0" oninput="calc('wa')" min="0"/></div>
+        </div>
+      </div>
+      <div class="results-grid">
+        <div class="result-card card-loss"><div class="result-label">নেট লস</div><div class="result-value" id="wa-net">৳0</div></div>
+        <div class="result-card card-rate"><div class="result-label">প্রযোজ্য হার</div><div class="rate-badge inactive" id="wa-rate">—</div></div>
+        <div class="result-card card-bonus"><div class="result-label">ক্যাশব্যাক বোনাস</div><div class="result-value" id="wa-bonus">৳0</div></div>
+      </div>
+      <div class="bonus-highlight">
+        <div><div class="bonus-tag">আপনি পাবেন</div><div class="bonus-desc" id="wa-desc">লস এন্টার করুন হিসাব দেখতে</div></div>
+        <div class="bonus-amount zero" id="wa-big">৳0</div>
+      </div>
+      <div class="tier-section">
+        <div class="tier-label">বোনাস টায়ার</div>
+        <div class="tier-rows">
+          <div class="tier-row" id="wa-t1"><span class="tier-range">৳০ – ৳১,৫০,০০০</span><span class="tier-rate">4% বোনাস</span></div>
+          <div class="tier-row" id="wa-t2"><span class="tier-range">৳১,৫০,০০০.০১ – ৳৩,০০,০০০</span><span class="tier-rate">5% বোনাস</span></div>
+          <div class="tier-row" id="wa-t3"><span class="tier-range">৳৩,০০,০০০.০১ বা এর বেশি</span><span class="tier-rate">6% বোনাস</span></div>
+        </div>
+      </div>
+      <div class="schedule-note"><span>⏰</span><div>বুধবার রাত ১০:০০ থেকে পরের বুধবার রাত ০৯:৫৯ পর্যন্ত।</div></div>
+    </div>
+
+    <div id="panel-d" class="panel">
+      <div class="inputs-grid">
+        <div class="input-group">
+          <div class="input-label">নিট লস (স্লট / ফিশিং / লটারি / ক্র্যাশ)</div>
+          <div class="input-wrap"><span class="input-prefix">৳</span><input type="number" id="d-loss" placeholder="0" oninput="calc('d')" min="0"/></div>
+        </div>
+        <div class="input-group">
+          <div class="input-label">অন্যান্য প্রমোশন বোনাস</div>
+          <div class="input-wrap"><span class="input-prefix">৳</span><input type="number" id="d-prev" placeholder="0" oninput="calc('d')" min="0"/></div>
+        </div>
+      </div>
+      <div class="results-grid">
+        <div class="result-card card-loss"><div class="result-label">নেট লস</div><div class="result-value" id="d-net">৳0</div></div>
+        <div class="result-card card-rate"><div class="result-label">প্রযোজ্য হার</div><div class="rate-badge inactive" id="d-rate">—</div></div>
+        <div class="result-card card-bonus"><div class="result-label">ক্যাশব্যাক বোনাস</div><div class="result-value" id="d-bonus">৳0</div></div>
+      </div>
+      <div class="bonus-highlight">
+        <div><div class="bonus-tag">আপনি পাবেন</div><div class="bonus-desc" id="d-desc">লস এন্টার করুন হিসাব দেখতে</div></div>
+        <div class="bonus-amount zero" id="d-big">৳0</div>
+      </div>
+      <div class="tier-section">
+        <div class="tier-label">বোনাস টায়ার</div>
+        <div class="tier-rows">
+          <div class="tier-row" id="d-t1"><span class="tier-range">৳০ – ৳৫০,০০০</span><span class="tier-rate">3% বোনাস</span></div>
+          <div class="tier-row" id="d-t2"><span class="tier-range">৳৫০,০০০.০১ – ৳১,০০,০০০</span><span class="tier-rate">4% বোনাস</span></div>
+          <div class="tier-row" id="d-t3"><span class="tier-range">৳১,০০,০০০.০১ বা এর বেশি</span><span class="tier-rate">5% বোনাস</span></div>
+        </div>
+      </div>
+      <div class="schedule-note"><span>⏰</span><div>প্রতিদিন রাত ১০:০০ থেকে পরের দিন রাত ০৯:৫৯ পর্যন্ত <strong>স্লট, ফিশিং, লটারি ও ক্র্যাশ</strong> গেমের বেটগুলো গণনা করা হবে।</div></div>
+    </div>
+  </div>
+
+  <div class="canned-section">
+    <div style="background:var(--surface); border:2px solid var(--border2); border-radius:var(--radius); overflow:hidden;">
+      <div class="msg-preview-label">
+        <span>অটো জেনারেটেড মেসেজ</span>
+        <button class="btn btn-g" style="padding:4px 10px; font-size:11px;" onclick="copyCalcMsg()" id="copy-calc-btn">📋 কপি করুন</button>
+      </div>
+      <div class="msg-bubble" id="calc-msg-preview"><span class="empty-state">উপরে লস পরিমাণ দিন...</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="pg-canned" class="pg pg-hidden">
+  <div class="abar admin-only">
+    <div class="abar-l"><span style="font-size:18px;">📌</span><div><div class="abar-lbl">Canned Messages</div><div class="abar-sub">গুরুত্বপূর্ণ টেমপ্লেট মেসেজ পরিচালনা</div></div></div>
+    <div class="abar-btns">
+      <button class="btn btn-c" onclick="showCatManager()">📁 ক্যাটাগরি</button>
+      <button class="btn btn-p" onclick="showAddCanned()">➕ Canned যোগ</button>
+    </div>
+  </div>
+  
+  <div class="srch"><div class="sw"><span class="si">🔍</span><input type="text" id="csinput" placeholder="Canned মেসেজ খুঁজুন (নাম বা কীওয়ার্ড দিয়ে)..." oninput="renderCanned()"/></div></div>
+  <div class="cg" id="ccgrid"></div>
+
+  <div class="cn-grid" id="cngrid"></div>
+</div>
+
+<div id="pg-sop" class="pg pg-hidden">
+  <div class="abar admin-only">
+    <div class="abar-l"><span style="font-size:18px;">📚</span><div><div class="abar-lbl">SOP Management</div><div class="abar-sub">Standard Operating Procedures</div></div></div>
+    <div class="abar-btns">
+      <button class="btn btn-c" onclick="showSopCatManager()">📁 ক্যাটাগরি</button>
+      <button class="btn btn-p" onclick="showAddSop()">➕ SOP যোগ</button>
+    </div>
+  </div>
+  
+  <div class="srch"><div class="sw"><span class="si">🔍</span><input type="text" id="sopsinput" placeholder="SOP খুঁজুন (নাম বা কীওয়ার্ড দিয়ে)..." oninput="renderSOP()"/></div></div>
+  <div class="cg" id="sopcgrid"></div>
+
+  <div class="cn-grid" id="sopgrid"></div>
+</div>
+
+<div id="pg-fav" class="pg pg-hidden">
+  <div class="loss-header" style="background:var(--surface2); border-color:var(--gold);">
+    <div class="loss-h-title" style="color:var(--gold);">⭐ My Favorites</div>
+    <div class="loss-h-sub">আপনার বুকমার্ক করা সকল দরকারি মেসেজ এবং SOP</div>
+  </div>
+  
+  <div class="cn-grid" id="favgrid"></div>
+</div>
+
+<div id="pg-loss" class="pg pg-hidden">
+  <div class="loss-header">
+    <div class="loss-h-title">❓ লস বোনাস কেনো পাইনি?</div>
+    <div class="loss-h-sub">প্রতিটি বোনাসের কারণ ও কাস্টমার মেসেজ — নিচে বিস্তারিত দেখুন</div>
+  </div>
+  <div id="loss-sections-container"></div>
+</div>
+
+<div id="pg-custom" class="pg pg-hidden"></div>
+
+<div id="scratchpad" class="sp-panel hidden">
+  <div class="sp-hdr">📝 Quick Notes <button onclick="toggleSP()">✕</button></div>
+  <textarea id="sp-text" placeholder="Type notes, IDs, or reference numbers here... Auto-saves instantly!" oninput="saveSP()"></textarea>
+</div>
+<button class="sp-btn" onclick="toggleSP()">📝</button>
+
+<div class="ov hidden" id="md-cat-manager">
+  <div class="md" style="max-width:520px; padding: 1.8rem;">
+    <button class="md-x" onclick="hm('md-cat-manager')">✕</button>
+    <div class="md-t">ক্যাটাগরি ম্যানেজার</div>
+    <div class="md-s">যোগ, সম্পাদনা ও মুছুন</div>
+
+    <div id="cat-list-container" style="max-height: 220px; overflow-y: auto; padding-right: 8px; margin-bottom: 1.5rem;"></div>
+
+    <div style="font-family:var(--fbn); font-size:16px; font-weight:700; color:var(--primary); margin-bottom:1rem; display:flex; align-items:center; gap:8px;">➕ নতুন ক্যাটাগরি</div>
+    <input type="hidden" id="cm-eid" />
+    
+    <div class="fld"><label>নাম</label><input type="text" id="cm-name" placeholder="ক্যাটাগরির নাম" /></div>
+    <div class="fld"><label>আইকন</label><input type="text" id="cm-icon" placeholder="🎯" /></div>
+    
+    <div class="fld">
+      <label>রঙ</label>
+      <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:6px;" id="cm-colors"></div>
+    </div>
+
+    <div class="md-act">
+      <button class="btn btn-g" onclick="resetCatForm()">ফর্ম মুছুন</button>
+      <button class="btn btn-p" onclick="saveCatManager()">💾 সংরক্ষণ</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov hidden" id="md-sop-cat-manager">
+  <div class="md" style="max-width:520px; padding: 1.8rem;">
+    <button class="md-x" onclick="hm('md-sop-cat-manager')">✕</button>
+    <div class="md-t">SOP ক্যাটাগরি ম্যানেজার</div>
+    <div class="md-s">SOP এর জন্য ক্যাটাগরি যোগ বা সম্পাদনা করুন</div>
+
+    <div id="sop-cat-list-container" style="max-height: 220px; overflow-y: auto; padding-right: 8px; margin-bottom: 1.5rem;"></div>
+
+    <div style="font-family:var(--fbn); font-size:16px; font-weight:700; color:var(--primary); margin-bottom:1rem; display:flex; align-items:center; gap:8px;">➕ নতুন SOP ক্যাটাগরি</div>
+    <input type="hidden" id="sop-cm-eid" />
+    
+    <div class="fld"><label>নাম</label><input type="text" id="sop-cm-name" placeholder="ক্যাটাগরির নাম" /></div>
+    <div class="fld"><label>আইকন</label><input type="text" id="sop-cm-icon" placeholder="📚" /></div>
+    
+    <div class="fld">
+      <label>রঙ</label>
+      <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:6px;" id="sop-cm-colors"></div>
+    </div>
+
+    <div class="md-act">
+      <button class="btn btn-g" onclick="resetSopCatForm()">ফর্ম মুছুন</button>
+      <button class="btn btn-p" onclick="saveSopCatManager()">💾 সংরক্ষণ</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov hidden" id="md-login">
+  <div class="md" style="max-width:400px;">
+    <button class="md-x" onclick="hm('md-login')">✕</button>
+    <div class="md-t">ADMIN LOGIN</div><div class="md-s">লগইন তথ্য দিন</div>
+    <div class="fld"><label>ইমেইল</label><input type="email" id="lemail" placeholder="admin@example.com"/></div>
+    <div class="fld"><label>পাসওয়ার্ড</label><input type="password" id="lpass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <div class="md-act"><button class="btn btn-g" onclick="hm('md-login')">বাতিল</button><button class="btn btn-p" onclick="doLogin()">🔑 লগইন</button></div>
+  </div>
+</div>
+
+<div class="ov hidden" id="md-bonus">
+  <div class="md" style="max-width:540px;">
+    <button class="md-x" onclick="hm('md-bonus')">✕</button>
+    <div class="md-t" id="bmt">নতুন বোনাস</div><div class="md-s">তথ্য পূরণ করুন</div>
+    <input type="hidden" id="b-eid"/>
+    <div class="fld"><label>শিরোনাম</label><input type="text" id="b-title" placeholder="বোনাসের নাম"/></div>
+    <div class="fld"><label>ক্যাটাগরি</label><select id="b-cat"></select></div>
+    <div class="fld"><label>সময়সীমা / Timeline</label><input type="text" id="b-period" placeholder="যেমন: ১৭ ফেব্রুয়ারি ২০২৫ - ০৫/০৫/২০২৬"/></div>
+    <div class="fld"><label>Search Keywords (Banglish / English)</label><input type="text" id="b-keywords" placeholder="Ex: apnar win theke aro besi pan..."/></div>
+    <div class="fld">
+      <label>বিবরণ</label>
+      <textarea id="b-content" placeholder="বোনাসের বিস্তারিত..."></textarea>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:-4px;font-family:var(--fm);">লিংক যোগ করতে: [শব্দ](https://link.com)</div>
+    </div>
+    <div class="fld">
+      <label>Short Canned Message</label>
+      <textarea id="b-short-canned" style="min-height:70px;" placeholder="Short canned message for quick copy..."></textarea>
+    </div>
+    <div class="md-act"><button class="btn btn-g" onclick="hm('md-bonus')">বাতিল</button><button class="btn btn-p" onclick="saveBonus()">💾 সংরক্ষণ</button></div>
+  </div>
+</div>
+
+<div class="ov hidden" id="md-canned">
+  <div class="md" style="max-width:500px;">
+    <button class="md-x" onclick="hm('md-canned')">✕</button>
+    <div class="md-t" id="cmt">নতুন Canned</div>
+    <input type="hidden" id="cn-eid"/>
+    <div class="fld"><label>Canned নাম / শিরোনাম</label><input type="text" id="cn-title" placeholder="যেমন: ওয়েলকাম মেসেজ"/></div>
+    <div class="fld">
+      <label>ক্যাটাগরি</label>
+      <select id="cn-cat">
+        <option value="general">📌 জেনারেল</option>
+        <option value="deposit">💰 ডিপোজিট</option>
+        <option value="withdraw">💳 উত্তোলন</option>
+        <option value="account">👤 একাউন্ট</option>
+        <option value="others">⚙️ অন্যান্য</option>
+      </select>
+    </div>
+    <div class="fld">
+      <label>মেসেজ (Bengali)</label>
+      <textarea id="cn-msg" placeholder="কাস্টমারকে পাঠানোর বাংলা মেসেজ..."></textarea>
+    </div>
+    <div class="fld">
+      <label>মেসেজ (English) - Optional</label>
+      <textarea id="cn-msg-en" placeholder="English translation (optional)..."></textarea>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:-4px;font-family:var(--fm);">লিংক যোগ করতে: [শব্দ](https://link.com)</div>
+    </div>
+    <div class="md-act"><button class="btn btn-g" onclick="hm('md-canned')">বাতিল</button><button class="btn btn-p" onclick="saveCanned()">💾 সংরক্ষণ</button></div>
+  </div>
+</div>
+
+<div class="ov hidden" id="md-sop">
+  <div class="md" style="max-width:500px;">
+    <button class="md-x" onclick="hm('md-sop')">✕</button>
+    <div class="md-t" id="sopt">নতুন SOP</div>
+    <input type="hidden" id="sop-eid"/>
+    <div class="fld"><label>SOP এর নাম / শিরোনাম</label><input type="text" id="sop-title" placeholder="যেমন: Refund Request Process"/></div>
+    <div class="fld"><label>SOP ক্যাটাগরি</label><select id="sop-cat"></select></div>
+    <div class="fld">
+      <label>SOP বিস্তারিত (Bengali)</label>
+      <textarea id="sop-desc" placeholder="কাজের ধাপগুলো..."></textarea>
+    </div>
+    <div class="fld">
+      <label>SOP বিস্তারিত (English) - Optional</label>
+      <textarea id="sop-desc-en" placeholder="English translation (optional)..."></textarea>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:-4px;font-family:var(--fm);">লিংক যোগ করতে: [শব্দ](https://link.com)</div>
+    </div>
+    <div class="md-act"><button class="btn btn-g" onclick="hm('md-sop')">বাতিল</button><button class="btn btn-p" onclick="saveSop()">💾 সংরক্ষণ</button></div>
+  </div>
+</div>
+
+<div class="ov hidden" id="md-lmsg">
+  <div class="md" style="max-width:500px;">
+    <button class="md-x" onclick="hm('md-lmsg')">✕</button>
+    <div class="md-t" id="lmt">লস বোনাস মেসেজ</div>
+    <input type="hidden" id="lm-eid"/><input type="hidden" id="lm-sec"/>
+    <div class="fld">
+      <label>মেসেজ</label>
+      <textarea id="lm-msg" placeholder="কাস্টমারকে পাঠানোর উত্তর..."></textarea>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:-4px;font-family:var(--fm);">লিংক যোগ করতে: [শব্দ](https://link.com)</div>
+    </div>
+    <div class="md-act"><button class="btn btn-g" onclick="hm('md-lmsg')">বাতিল</button><button class="btn btn-p" onclick="saveLM()">💾 সংরক্ষণ</button></div>
+  </div>
+</div>
+
+<div class="ov hidden" id="md-custom-tab">
+  <div class="md" style="max-width:540px;">
+    <button class="md-x" onclick="hm('md-custom-tab')">✕</button>
+    <div class="md-t">Custom Tab Management</div>
+    <div class="md-s">Add or edit a custom tab and its content</div>
+    <input type="hidden" id="ct-eid"/>
+    <div class="fld"><label>Tab Title / শিরোনাম</label><input type="text" id="ct-title" placeholder="e.g. VIP Rules"/></div>
+    <div class="fld"><label>Icon (Emoji) / আইকন</label><input type="text" id="ct-icon" placeholder="👑"/></div>
+    <div class="fld"><label>Color / রঙ</label><input type="color" id="ct-color" value="#6366f1" style="height:40px; padding:2px; cursor:pointer; width:100%; border-radius:var(--radius-xs); border:1.5px solid var(--border2);"/></div>
+    <div class="fld">
+      <label>Tab Content / বিস্তারিত</label>
+      <textarea id="ct-content" style="min-height:150px;" placeholder="Write your content here..."></textarea>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:-4px;font-family:var(--fm);">লিংক যোগ করতে: [শব্দ](https://link.com)</div>
+    </div>
+    <div class="md-act">
+        <button class="btn btn-g" onclick="hm('md-custom-tab')">বাতিল</button>
+        <button class="btn btn-p" onclick="saveCustomTab()">💾 সংরক্ষণ (Save)</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov hidden" id="md-confirm">
+  <div class="md" style="max-width:360px;text-align:center;">
+    <div class="md-t" style="font-size:20px;margin-bottom:0.35rem;">নিশ্চিত করুন</div>
+    <p style="color:var(--text-muted);margin-bottom:1.75rem;font-size:13px;" id="cf-msg">এই ডেটা মুছে যাবে।</p>
+    <input type="hidden" id="cf-type"/><input type="hidden" id="cf-id"/><input type="hidden" id="cf-sec"/>
+    <div class="md-act"><button class="btn btn-g" onclick="hm('md-confirm')">বাতিল</button><button class="btn btn-d" onclick="doConfirm()">🗑️ মুছুন</button></div>
+  </div>
+</div>
+
+<script>
+// --- FIREBASE SETUP ---
+const firebaseConfig = {
+  apiKey: "AIzaSyClRxrY1904fC0wCV5oKuw1wlQMrTe4D_0",
+  authDomain: "jeetbuzzbonus01.firebaseapp.com",
+  projectId: "jeetbuzzbonus01",
+  storageBucket: "jeetbuzzbonus01.firebasestorage.app",
+  messagingSenderId: "111821919464",
+  appId: "1:111821919464:web:c40687c8f82f3cc481e55d"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+// --- SPLIT DOCS: each collection in its own Firestore document to avoid 1MB limit ---
+const dbRef       = db.collection('jeetbuzz').doc('coreData');     // cats, lossMsgs, sopCats, customTabs
+const dbRefBonus  = db.collection('jeetbuzz').doc('bonusData');    // bonuses[]
+const dbRefCanned = db.collection('jeetbuzz').doc('cannedData');   // cannedMsgs[]
+const dbRefSop    = db.collection('jeetbuzz').doc('sopData');      // sops[]
+
+// --- GLOBAL VARIABLES ---
+let isAdmin=false, curPage='bonus', activeCat='all', activeCannedCat='all', activeSopCat='all';
+let curLang = localStorage.getItem('jb_lang') || 'BN';
+let favs = JSON.parse(localStorage.getItem('jb_favs') || '[]');
+
+let customTabs = []; // Holds dynamically created tabs
+
+let cats = [
+  {id:'first-deposit',label:'First Deposit',ic:'🎁',color:'#ff6b35'},
+  {id:'deposit',label:'Deposit Bonus',ic:'💰',color:'#00d4ff'},
+  {id:'loss',label:'Loss Bonus',ic:'📉',color:'#ff3d9a'},
+  {id:'spin',label:'Spin Bonus',ic:'🎡',color:'#b56bff'},
+  {id:'rebate',label:'Rebate Bonus',ic:'♻️',color:'#00e676'},
+  {id:'refer',label:'Refer Bonus',ic:'👥',color:'#ffea70'}
+];
+
+const cannedCatList = [
+  {id:'general', label:'জেনারেল', ic:'📌', color:'#6366f1'},
+  {id:'deposit', label:'ডিপোজিট', ic:'💰', color:'#00d4ff'},
+  {id:'withdraw', label:'উত্তোলন', ic:'💳', color:'#10b981'},
+  {id:'account', label:'একাউন্ট', ic:'👤', color:'#f59e0b'},
+  {id:'others', label:'অন্যান্য', ic:'⚙️', color:'#8b5cf6'}
+];
+
+let sopCats = [
+  {id:'deposit-sop', label:'Deposit SOP', ic:'💰', color:'#0ea5e9'},
+  {id:'refund-sop', label:'Refund Case SOP', ic:'💸', color:'#f43f5e'},
+  {id:'phone-sop', label:'Change Mobile Number', ic:'📱', color:'#8b5cf6'},
+  {id:'email-sop', label:'Change Mail ID', ic:'📧', color:'#10b981'}
+];
+
+let bonuses = [];
+let cannedMsgs = [];
+let lossMsgs = {};
+let sops = [];
+let nid = 1;
+
+const PRESET_COLORS = ['#ffc107', '#ff5722', '#e91e63', '#00bcd4', '#00e676', '#ab47bc', '#ffee58', '#f44336', '#00acc1', '#ff9800', '#e040fb', '#69f0ae'];
+let selectedCatColor = PRESET_COLORS[0];
+
+const PREFILLED_LOSS = {
+  'daily-0': `স্যার প্রতিদিন রাত ১ ০ :০ ০ থেকে পরের দিন রাত ০ ৯ :৫ ৯ পর্যন্ত যেকোনো স্লট,ফিশিং,লটারি এবং ক্র্যাশ গেমে টোটাল নিট লসের উপর এই বোনাস টি দেওয়া হয় পরের দিন দুপুর ১ ২ :৩ ০ এর মধ্যে।\nআমি চেক করে দেখলাম উপরে দেওয়া সময় এর মধ্যে আপনার পর্যাপ্ত পরিমান লস ছিল তাই আপনি ডেইলি লস বোনাসটি পাননি স্যার। ধন্যবাদ।`,
+  'daily-1': `স্যার প্রতিদিন রাত ১ ০ :০ ০ থেকে পরের দিন রাত ০ ৯ :৫ ৯ পর্যন্ত যেকোনো স্লট,ফিশিং,লটারি এবং ক্র্যাশ গেমে নিট লসের উপর এই বোনাস টি দেওয়া হয় পরের দিন দুপুর ১ ২ :৩ ০ এর মধ্যে।\nআমি চেক করে দেখলাম উপরের দেওয়া সময়সীমার মধ্যে আপনার লাভ হয়েছিল তাই আপনি ডেইলি লস বোনাসটি পাননি স্যার। ধন্যবাদ।`,
+  'daily-2': `স্যার প্রতিদিন রাত ১ ০ :০ ০ থেকে পরের দিন রাত ০ ৯ :৫ ৯ পর্যন্ত যেকোনো স্লট,ফিশিং,লটারি এবং ক্র্যাশ গেমে নিট লসের উপর এই বোনাস টি দেওয়া হয় পরের দিন দুপুর ১ ২ :৩ ০ এর মধ্যে।\nআমি চেক করে দেখলাম উপরের দেওয়া সময়সীমার মধ্যে আপনি কোনো বেট খেলেননি স্যার তাই আপনি ডেইলি লস বোনাসটি পাননি স্যার। ধন্যবাদ।`,
+  'weekly-double-0': `ক্যাশব্যাক ডাবল আপ (সাপ্তাহিক বোনাস ) প্রতি বুধবার রাত ১ ০ :০ ০ থেকে পরের বুধবার রাত ০ ৯ :৫ ৯ পর্যন্ত যেকোনো স্লট,ফিশিং, লটারি এবং ক্র্যাশ গেমে আপনার নিট লসের উপর বৃহস্পতিবার দুপুর ১ ২ :৩ ০ এর মধ্যে বোনাস টি দেওয়া হয়।\nআমি চেক করে দেখলাম উপরের দেওয়া সময়সীমার মধ্যে আপনার স্লট,ফিশিং, লটারি এবং ক্র্যাশ গেমে পর্যাপ্ত পরিমান লস হয়নি তাই আপনি ক্যাশব্যাক ডাবল আপ (সাপ্তাহিক বোনাস ) বোনাসটি পাননি স্যার। ধন্যবাদ।`,
+  'weekly-double-1': `ক্যাশব্যাক ডাবল আপ (সাপ্তাহিক বোনাস ) প্রতি বুধবার রাত ১ ০ :০ ০ থেকে পরের বুধবার রাত ০ ৯ :৫ ৯ পর্যন্ত যেকোনো স্লট,ফিশিং, লটারি এবং ক্র্যাশ গেমে আপনার নিট লসের উপর বৃহস্পতিবার দুপুর ১ ২ :৩ ০ এর মধ্যে বোনাস টি দেওয়া হয়।\nআমি চেক করে দেখলাম উপরের দেওয়া সময়সীমার মধ্যে আপনার স্লট,ফিশিং, লটারি এবং ক্র্যাশ গেমে টোটাল লাভ হয়েছিল তাই আপনি ক্যাশব্যাক ডাবল আপ (সাপ্তাহিক বোনাস ) বোনাসটি পাননি স্যার। ধন্যবাদ।`,
+  'weekly-double-2': `ক্যাশব্যাক ডাবল আপ (সাপ্তাহিক বোনাস ) প্রতি বুধবার রাত ১ ০ :০ ০ থেকে পরের বুধবার রাত ০ ৯ :৫ ৯ পর্যন্ত যেকোনো স্লট,ফিশিং, লটারি এবং ক্র্যাশ গেমে আপনার নিট লসের উপর বৃহস্পতিবার দুপুর ১ ২ :৩ ০ এর মধ্যে বোনাস টি দেওয়া হয়।\nআমি চেক করে দেখলাম উপরের দেওয়া সময়সীমার মধ্যে আপনার স্লট,ফিশিং, লটারি এবং ক্র্যাশ গেমে লস ছিল না তাই আপনি ক্যাশব্যাক ডাবল আপ (সাপ্তাহিক বোনাস ) বোনাসটি পাননি স্যার। ধন্যবাদ।`,
+  'weekly-unlimited-0': `আনলিমিটেড ক্যাশব্যাক: সকল গেমে (সাপ্তাহিক ) বোনাসটি প্রতি বুধবার রাত ১ ০ :০ ০ টা থেকে পরের বুধবার রাত ০ ৯ :৫ ৯ টা পর্যন্ত আপনার সকল গেমে টোটাল নিট লসের উপর প্রতি বৃহস্পতিবার দুপুর ১ ২ :৩ ০ এর মধ্যে বোনাস টি দেওয়া হয়।\nআমি চেক করে দেখলাম উপরের দেওয়া সময়সীমার মধ্যে সকল গেমে আপনার পর্যাপ্ত পরিমান লস ছিল না তাই আপনি এই সাপ্তাহিক লস বোনাসটি পাননি বৈদেশিক মুদ্রার ধন্যবাদ।`,
+  'weekly-unlimited-1': `আনলিমিটেড ক্যাশব্যাক: সকল গেমে (সাপ্তাহিক ) বোনাসটি প্রতি বুধবার রাত ১ ০ :০ ০ টা থেকে পরের বুধবার রাত ০ ৯ :৫ ৯ টা পর্যন্ত আপনার সকল গেমে টোটাল নিট লসের উপর প্রতি বৃহস্পতিবার দুপুর ১ ২ :৩ ০ এর মধ্যে বোনাস টি দেওয়া হয়।\nআমি চেক করে দেখলাম উপরের দেওয়া সময়সীমার মধ্যে আপনার লস ছিল না আপনি লাভ করেছেন তাই আপনি এই সাপ্তাহিক লস বোনাসটি পাননি স্যার। ধন্যবাদ।`,
+  'weekly-unlimited-2': `আনলিমিটেড ক্যাশব্যাক: সকল গেমে (সাপ্তাহিক ) বোনাসটি প্রতি বুধবার রাত ১ ০ :০ ০ টা থেকে পরের বুধবার রাত ০ ৯ :৫ ৯ টা পর্যন্ত আপনার সকল গেমে টোটাল নিট লসের উপর প্রতি বৃহস্পতিবার দুপুর ১ ২ :৩ ০ এর মধ্যে বোনাস টি দেওয়া হয়।\nআমি চেক করে দেখলাম উপরের দেওয়া সময়সীমার মধ্যে আপনি কোনো বেট করেননি তাই আপনার কোনো লস নেই তাই আপনি এই সাপ্তাহিক লস বোনাসটি পাননি স্যার। ধন্যবাদ।`
+};
+
+const LOSS_SECTIONS=[
+  {id:'daily',title:'ডেইলি লস বোনাস কেনো পাইনি',icon:'📅',color:'#ff4444',reasons:[{title:'কারণ ১ (পর্যাপ্ত পরিমান লস ছিল না )'},{title:'কারণ ২ (প্লেয়ার লাভ করেছেন )'},{title:'কারণ ৩ (প্লেয়ার কোনো বেট করেনি )'}]},
+  {id:'weekly-double',title:'ক্যাশব্যাক ডাবল আপ (সাপ্তাহিক) কেনো পাইনি',icon:'📆',color:'#ff6b35',reasons:[{title:'কারণ ১ (পর্যাপ্ত পরিমান লস ছিল না )'},{title:'কারণ ২ (প্লেয়ার লাভ করেছেন )'},{title:'কারণ ৩ (স্লট,ফিশিং,লটারি এবং ক্র্যাশ গেমে লস ছিল না )'}]},
+  {id:'weekly-unlimited',title:'আনলিমিটেড ক্যাশব্যাক: সকল গেমে (সাপ্তাহিক) কেনো পাইনি',icon:'♾️',color:'#b56bff',reasons:[{title:'কারণ ১ (পর্যাপ্ত পরিমান লস ছিল না )'},{title:'কারণ ২ (প্লেয়ার লাভ করেছেন )'},{title:'কারণ ৩ (প্লেয়ার কোনো বেট করেনি )'}]}
+];
+
+// Init User Preferences
+if(localStorage.getItem('jb_theme') === 'dark') document.body.classList.add('dark-mode');
+document.getElementById('lang-btn').textContent = curLang === 'BN' ? '🌐 BN' : '🌐 EN';
+document.getElementById('sp-text').value = localStorage.getItem('jb_notes') || '';
+
+// --- NEW FEATURES LOGIC ---
+function toggleTheme() {
+  document.body.classList.toggle('dark-mode');
+  const isDark = document.body.classList.contains('dark-mode');
+  localStorage.setItem('jb_theme', isDark ? 'dark' : 'light');
+}
+
+function toggleLang() {
+  curLang = curLang === 'BN' ? 'EN' : 'BN';
+  localStorage.setItem('jb_lang', curLang);
+  document.getElementById('lang-btn').textContent = curLang === 'BN' ? '🌐 BN' : '🌐 EN';
+  
+  if(curPage==='canned') renderCanned();
+  if(curPage==='sop') renderSOP();
+  if(curPage==='fav') renderFavs();
+}
+
+function toggleSP() {
+  document.getElementById('scratchpad').classList.toggle('hidden');
+}
+
+function saveSP() {
+  localStorage.setItem('jb_notes', document.getElementById('sp-text').value);
+}
+
+function toggleFav(type, id) {
+  const key = type + '_' + id;
+  if(favs.includes(key)) favs = favs.filter(k => k !== key);
+  else favs.push(key);
+  localStorage.setItem('jb_favs', JSON.stringify(favs));
+  
+  if(curPage==='bonus') renderBonuses();
+  if(curPage==='canned') renderCanned();
+  if(curPage==='sop') renderSOP();
+  if(curPage==='fav') renderFavs();
+}
+function isFav(type, id) { return favs.includes(type + '_' + id); }
+
+// Helper function to normalize text safely
+function normalizeForSearch(str) {
+  if (!str || typeof str !== 'string') return '';
+  const bnNumbers = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+  let norm = str.replace(/[০-৯]/g, match => bnNumbers.indexOf(match));
+  norm = norm.replace(/[৳,]/g, ''); 
+  return norm.toLowerCase();
+}
+
+// ULTRA-ROBUST CRASH-PROOF DATE PARSER
+function parseEndDateFromPeriod(periodStr) {
+    if (!periodStr) return null;
+    try {
+        let str = String(periodStr).toLowerCase();
+        if (str.includes('চলছে') || str.includes('cholche')) return null; 
+        const bnNumbers = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        str = str.replace(/[০-৯]/g, match => bnNumbers.indexOf(match));
+        let prevStr = "";
+        while (str !== prevStr) { prevStr = str; str = str.replace(/(\d)\s+(?=\d)/g, '$1'); }
+        str = str.replace(/(\d)\s*(?:লা|রা|ঠা|ই|th|st|nd|rd)/g, '$1');
+
+        let foundDates = [];
+        const regexSlash = /(\d{1,2})[\/\-\.\s]+(\d{1,2})[\/\-\.\s]+(\d{4})/g;
+        let match;
+        while ((match = regexSlash.exec(str)) !== null) {
+            let d = parseInt(match[1]); let m = parseInt(match[2]) - 1; let y = parseInt(match[3]);
+            if (m > 11 && d <= 12) { let temp = d; d = m + 1; m = temp - 1; }
+            if (y > 2000 && y < 2100 && m >= 0 && m <= 11 && d >= 1 && d <= 31) { foundDates.push(new Date(y, m, d)); }
+        }
+
+        const months = {'জানুয়ারি':0, 'জানুয়ারী':0, 'january':0, 'jan':0, 'ফেব্রুয়ারি':1, 'ফেব্রুয়ারী':1, 'february':1, 'feb':1, 'মার্চ':2, 'march':2, 'mar':2, 'এপ্রিল':3, 'april':3, 'apr':3, 'মে':4, 'may':4, 'জুন':5, 'june':5, 'jun':5, 'জুলাই':6, 'july':6, 'jul':6, 'আগস্ট':7, 'আগষ্ট':7, 'august':7, 'aug':7, 'সেপ্টেম্বর':8, 'september':8, 'sep':8, 'অক্টোবর':9, 'october':9, 'oct':9, 'নভেম্বর':10, 'november':10, 'nov':10, 'ডিসেম্বর':11, 'december':11, 'dec':11};
+        const monthKeys = Object.keys(months).join('|');
+        const regexText = new RegExp(`(\\d{1,2})[^\\d]*(${monthKeys})[^\\d]*(\\d{4})`, 'gi');
+        
+        while ((match = regexText.exec(str)) !== null) {
+            let d = parseInt(match[1]); let mStr = match[2].toLowerCase(); let m = months[mStr]; let y = parseInt(match[3]);
+            if (y > 2000 && y < 2100 && d >= 1 && d <= 31) { foundDates.push(new Date(y, m, d)); }
+        }
+        if (foundDates.length === 0) return null;
+        foundDates.sort((a, b) => b - a);
+        return foundDates[0];
+    } catch (e) { return null; }
+}
+
+function getEffectiveCat(b) {
+    if (!b) return 'all';
+    try {
+        let expDate = parseEndDateFromPeriod(b.period);
+        if (!expDate && b.expiry) expDate = new Date(b.expiry);
+        if (expDate && !isNaN(expDate.getTime())) {
+            expDate.setHours(23, 59, 59, 999);
+            if (expDate < new Date()) return 'expired';
+        }
+        return b.cat || 'all';
+    } catch(e) { return b.cat || 'all'; }
+}
+
+function toggleBonusDetails(btn) {
+    const wrap = btn.nextElementSibling;
+    if (!wrap) return;
+    const isCurrentlyExpanded = wrap.classList.contains('expanded');
+    document.querySelectorAll('.bc-content-wrap.expanded').forEach(w => w.classList.remove('expanded'));
+    document.querySelectorAll('.bc-toggle-btn').forEach(b => b.innerHTML = '🔽 বিস্তারিত দেখুন');
+    if (!isCurrentlyExpanded) { wrap.classList.add('expanded'); btn.innerHTML = '🔼 সংকুচিত করুন'; }
+}
+
+// --- DATABASE FUNCTIONS (Split-doc architecture) ---
+
+// Save core settings (cats, lossMsgs, sopCats, customTabs) — small, always under limit
+function sdCore() {
+  dbRef.set({ cats, lossMsgs, sopCats, customTabs })
+    .catch((e) => console.error("Core save error:", e));
+}
+// Save bonuses separately
+function sdBonus() {
+  dbRefBonus.set({ bonuses })
+    .catch((e) => { console.error("Bonus save error:", e); toast("বোনাস সেভ করতে সমস্যা! ডেটা বেশি বড় হয়ে গেছে।"); });
+}
+// Save canned separately
+function sdCanned() {
+  dbRefCanned.set({ cannedMsgs })
+    .catch((e) => { console.error("Canned save error:", e); toast("Canned সেভ করতে সমস্যা!"); });
+}
+// Save SOPs separately
+function sdSop() {
+  dbRefSop.set({ sops })
+    .catch((e) => { console.error("SOP save error:", e); toast("SOP সেভ করতে সমস্যা!"); });
+}
+
+// Universal sd() — called from all save actions; routes to correct doc(s)
+function sd(type) {
+  if(!type || type === 'core')   sdCore();
+  if(!type || type === 'bonus')  sdBonus();
+  if(!type || type === 'canned') sdCanned();
+  if(!type || type === 'sop')    sdSop();
+}
+
+// --- READY STATE: wait for BOTH data load AND auth state before rendering ---
+let _dataLoaded = false;
+let _authReady   = false;
+
+function _tryRenderAfterReady() {
+  if (!_dataLoaded || !_authReady) return;
+  renderAll();
+  if(curPage==='canned') renderCanned();
+  if(curPage==='sop')    renderSOP();
+  if(curPage==='fav')    renderFavs();
+  if(curPage==='loss')   renderLoss();
+}
+
+function loadFirebaseData() {
+  // Load all 4 docs in parallel
+  Promise.all([
+    dbRef.get(),
+    dbRefBonus.get(),
+    dbRefCanned.get(),
+    dbRefSop.get()
+  ]).then(([coreDoc, bonusDoc, cannedDoc, sopDoc]) => {
+    if (coreDoc.exists) {
+      const d = coreDoc.data();
+      cats       = d.cats       || cats;
+      lossMsgs   = d.lossMsgs   || {};
+      sopCats    = d.sopCats    || sopCats;
+      customTabs = d.customTabs || [];
+    }
+    if (bonusDoc.exists)  bonuses    = bonusDoc.data().bonuses    || [];
+    if (cannedDoc.exists) cannedMsgs = cannedDoc.data().cannedMsgs || [];
+    if (sopDoc.exists)    sops       = sopDoc.data().sops          || [];
+
+    _dataLoaded = true;
+    _tryRenderAfterReady();
+  }).catch((error) => {
+    console.error("Load error:", error);
+    toast("ডেটাবেস লোড করতে সমস্যা হয়েছে।");
+    _dataLoaded = true;
+    _tryRenderAfterReady();
+  });
+}
+
+function gc(id){return cats.find(c=>c.id===id)||{label:'Unknown',ic:'❓',color:'#888'};}
+function gCc(id){return cannedCatList.find(c=>c.id===id)||{label:'জেনারেল',ic:'📌',color:'#6366f1'};}
+function getSopCat(id){return sopCats.find(c=>c.id===id)||{label:'SOP',ic:'📚',color:'#3b82f6'};}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function formatText(txt) {
+  let safe = esc(txt);
+  return safe.replace(/(?:\[|\{)([^\]\}]+)(?:\]|\})\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank" style="color:var(--primary);text-decoration:underline;font-weight:600;">$1</a>');
+}
+
+function copyTxt(rawTxt, btn){
+  const successUI = () => { const prev = btn.innerHTML; btn.innerHTML = '✅ কপি!'; setTimeout(() => { btn.innerHTML = prev; }, 2000); };
+  let htmlTxt = String(rawTxt||'').replace(/(?:\[|\{)([^\]\}]+)(?:\]|\})\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank">$1</a>').replace(/\n/g, '<br>');
+  let plainTxt = String(rawTxt||'').replace(/(?:\[|\{)([^\]\}]+)(?:\]|\})\((https?:\/\/[^\)]+)\)/g, '$1 $2');
+
+  if (navigator.clipboard && window.ClipboardItem) {
+    try {
+        const data = [new ClipboardItem({ "text/html": new Blob([htmlTxt], { type: "text/html" }), "text/plain": new Blob([plainTxt], { type: "text/plain" }) })];
+        navigator.clipboard.write(data).then(successUI).catch(err => fallbackCopy(htmlTxt, plainTxt, successUI));
+        return;
+    } catch (e) {}
+  }
+  fallbackCopy(htmlTxt, plainTxt, successUI);
+}
+
+function fallbackCopy(htmlTxt, plainTxt, cb) {
+  const el = document.createElement('div'); el.innerHTML = htmlTxt; el.contentEditable = true; el.style.position = 'fixed'; el.style.left = '-9999px'; document.body.appendChild(el);
+  const range = document.createRange(); range.selectNodeContents(el); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+  try { document.execCommand('copy'); cb(); } 
+  catch(e) { 
+      const plainEl = document.createElement('textarea'); plainEl.value = plainTxt; document.body.appendChild(plainEl); plainEl.select();
+      try { document.execCommand('copy'); cb(); } catch(e2) {} document.body.removeChild(plainEl);
+  } 
+  sel.removeAllRanges(); document.body.removeChild(el);
+}
+// originalCopyTxt alias kept for backward compatibility
+const originalCopyTxt = copyTxt;
+
+// PAGE NAVIGATION (Updated for Custom Tabs)
+function goPage(pg, customId=null){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.add('pg-hidden'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+
+  if(pg === 'custom') {
+     document.getElementById('pg-custom').classList.remove('pg-hidden');
+     const activeTab = document.getElementById('nav-custom-'+customId);
+     if(activeTab) activeTab.classList.add('active');
+     curPage = 'custom_' + customId;
+     renderCustomPage(customId);
+  } else {
+     document.getElementById('pg-'+pg).classList.remove('pg-hidden');
+     const activeTab = document.getElementById('nav-'+pg);
+     if(activeTab) activeTab.classList.add('active');
+     curPage = pg;
+
+     if(pg==='canned') renderCanned();
+     if(pg==='loss') renderLoss();
+     if(pg==='sop') renderSOP();
+     if(pg==='fav') renderFavs();
+  }
+}
+
+// --- CUSTOM TAB MANAGEMENT (NEW) ---
+function renderNavTabs() {
+    const container = document.getElementById('dynamic-tabs-container');
+    if(!container) return;
+    container.innerHTML = customTabs.map(t => {
+        const isActive = curPage === 'custom_' + t.id;
+        return `<button class="nb ${isActive ? 'active' : ''}" id="nav-custom-${t.id}" style="--pc:${t.color}" onclick="goPage('custom', '${t.id}')"><span>${t.ic||'📄'}</span>${esc(t.title)}</button>`;
+    }).join('');
+}
+
+function showCustomTabModal(id=null) {
+    document.getElementById('ct-eid').value = '';
+    document.getElementById('ct-title').value = '';
+    document.getElementById('ct-icon').value = '📄';
+    document.getElementById('ct-color').value = '#6366f1';
+    document.getElementById('ct-content').value = '';
+
+    if(id) {
+        const t = customTabs.find(x => x.id === id);
+        if(t) {
+            document.getElementById('ct-eid').value = t.id;
+            document.getElementById('ct-title').value = t.title || '';
+            document.getElementById('ct-icon').value = t.ic || '📄';
+            document.getElementById('ct-color').value = t.color || '#6366f1';
+            document.getElementById('ct-content').value = t.content || '';
+        }
+    }
+    sm('md-custom-tab');
+}
+
+function saveCustomTab() {
+    const title = document.getElementById('ct-title').value.trim();
+    const ic = document.getElementById('ct-icon').value.trim() || '📄';
+    const color = document.getElementById('ct-color').value || '#6366f1';
+    const content = document.getElementById('ct-content').value;
+    const eid = document.getElementById('ct-eid').value;
+
+    if(!title) return toast("Tab title is required!");
+
+    if(eid) {
+        const i = customTabs.findIndex(t => t.id === eid);
+        if(i !== -1) customTabs[i] = { ...customTabs[i], title, ic, color, content };
+    } else {
+        customTabs.push({ id: 'ct_' + Date.now(), title, ic, color, content });
+    }
+    sd('core');
+    hm('md-custom-tab');
+    renderAll();
+    toast("Custom tab saved!");
+}
+
+function renderCustomPage(id) {
+    const pg = document.getElementById('pg-custom');
+    const tab = customTabs.find(t => t.id === id);
+    if(!tab) {
+        pg.innerHTML = `<div class="empty">Tab not found or has been deleted.</div>`;
+        return;
+    }
+    
+    let adminHTML = '';
+    if(isAdmin) {
+        adminHTML = `
+        <div class="abar admin-only" style="margin-bottom: 1.5rem;">
+          <div class="abar-l"><span style="font-size:18px;">⚙️</span><div><div class="abar-lbl">Manage Tab</div><div class="abar-sub">Edit or remove this custom tab</div></div></div>
+          <div class="abar-btns">
+            <button class="btn btn-g" onclick="showCustomTabModal('${tab.id}')">✏️ Edit Tab</button>
+            <button class="btn btn-d" onclick="askDel('customtab','${tab.id}')">🗑️ Delete Tab</button>
+          </div>
+        </div>`;
+    }
+
+    pg.innerHTML = `
+        ${adminHTML}
+        <div class="loss-header" style="background:linear-gradient(135deg, ${tab.color}15, transparent); border-color:${tab.color}40; border-left: 4px solid ${tab.color}; padding:1.5rem; margin-bottom:1.5rem; border-radius:var(--radius-sm); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div class="loss-h-title" style="color:${tab.color}; font-size:24px; margin-bottom:0;">${tab.ic||''} ${esc(tab.title)}</div>
+            <button class="bcp" style="padding:8px 16px; font-size:12px; background:var(--surface); border:1px solid ${tab.color}60; color:${tab.color};" onclick="copyTxt(decodeURIComponent('${encodeURIComponent(tab.content).replace(/'/g, "\\'")}'),this)">📋 Copy Content</button>
+        </div>
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:2rem; font-family:var(--fbn); font-size:15.5px; color:var(--text); line-height:1.9; white-space:pre-wrap; word-break:break-word; box-shadow:0 4px 20px rgba(0,0,0,0.03);">
+            ${formatText(tab.content)}
+        </div>
+    `;
+}
+
+// --- CATEGORY MANAGER MODAL (BONUS) ---
+function showCatManager() { renderCatList(); resetCatForm(); sm('md-cat-manager'); }
+function renderCatList() {
+  const container = document.getElementById('cat-list-container');
+  if(!cats.length) container.innerHTML=`<div class="empty" style="padding:1rem;">কোনো ক্যাটাগরি নেই।</div>`; 
+  else container.innerHTML = cats.map(c => `<div class="cat-li"><div class="cat-li-left"><div class="cat-li-dot" style="background:${c.color}"></div><div style="font-size:18px;">${c.ic}</div><div class="cat-li-text">${c.label}</div></div><div class="cat-li-actions"><button class="c-btn" onclick="editCat('${c.id}')">✏️</button><button class="c-btn del" onclick="askDel('category','${c.id}')">🗑️</button></div></div>`).join('');
+  renderColorSwatches();
+}
+function renderColorSwatches() { document.getElementById('cm-colors').innerHTML = PRESET_COLORS.map(col => `<div class="c-swatch ${selectedCatColor === col ? 'active' : ''}" style="background:${col};" onclick="selectCatColor('${col}')"></div>`).join(''); }
+function selectCatColor(col) { selectedCatColor = col; renderColorSwatches(); }
+function resetCatForm() { document.getElementById('cm-eid').value = ''; document.getElementById('cm-name').value = ''; document.getElementById('cm-icon').value = ''; selectedCatColor = PRESET_COLORS[0]; renderColorSwatches(); }
+function editCat(id) { const c = cats.find(x => x.id === id); if(!c) return; document.getElementById('cm-eid').value = c.id; document.getElementById('cm-name').value = c.label; document.getElementById('cm-icon').value = c.ic; selectedCatColor = PRESET_COLORS.includes(c.color) ? c.color : PRESET_COLORS[0]; renderColorSwatches(); }
+function saveCatManager() {
+  const label = document.getElementById('cm-name').value.trim(); const ic = document.getElementById('cm-icon').value.trim() || '📁'; const color = selectedCatColor; const eid = document.getElementById('cm-eid').value;
+  if(!label) return toast("ক্যাটাগরির নাম দিন!");
+  if(eid) { const i = cats.findIndex(c => c.id === eid); if(i !== -1) cats[i] = { ...cats[i], label, ic, color }; } 
+  else { const id = label.toLowerCase().replace(/\s+/g, '-'); if(cats.find(c => c.id === id)) return toast("এই নামের ক্যাটাগরি ইতিমধ্যে আছে!"); cats.push({ id, label, ic, color }); }
+  sd('core'); renderAll(); renderCatList(); resetCatForm(); toast("সংরক্ষিত হয়েছে!");
+}
+
+// --- BONUS PAGE ---
+function renderStats(){
+  const b=document.getElementById('sbar'); if(!b) return;
+  const items=[{l:'মোট বোনাস',v:bonuses.length,c:'#ffd600'}];
+  const allDisplayCats = [...cats, {id:'expired',label:'Expired',color:'#ef4444'}];
+  allDisplayCats.slice(0,5).forEach(c=>{ items.push({ l: (c.label||'Unknown').split(' ')[0], v: bonuses.filter(x=>getEffectiveCat(x)===c.id).length, c: c.color || '#ccc' }); });
+  b.innerHTML=items.map(s=>`<div class="sc" style="--ac:${s.c}"><div class="sc-l">${s.l}</div><div class="sc-v" style="color:${s.c}">${s.v}</div></div>`).join('');
+}
+
+function renderCG(){
+  const grid = document.getElementById('cgrid'); if(!grid) return;
+  const all=[{id:'all',label:'সব বোনাস',ic:'🏆',color:'#ffd600'},...cats, {id:'expired', label:'Expired Bonus', ic:'⏳', color:'#ef4444'}];
+  grid.innerHTML=all.map(c=>{
+    const cnt=c.id==='all'?bonuses.length:bonuses.filter(b=>getEffectiveCat(b)===c.id).length;
+    return `<button class="cb ${activeCat===c.id?'active':''}" style="--cc:${c.color}" onclick="setcat('${c.id}')">${c.ic} ${c.label}<span class="cn">${cnt}</span></button>`;
+  }).join('');
+}
+
+function renderBonuses(){
+  const grid=document.getElementById('bgrid'); if(!grid) return;
+  const rawQ=(document.getElementById('sinput')?.value||'').toLowerCase().trim(); const q = normalizeForSearch(rawQ); const keywords = q.split(/\s+/);
+  
+  let list=bonuses.filter(b=>{
+    const effCat = getEffectiveCat(b); if(activeCat!=='all'&&effCat!==activeCat) return false;
+    if(q) { const textToSearch = normalizeForSearch(((b.title||'') + ' ' + (b.content||'') + ' ' + (b.keywords||'') + ' ' + (b.shortCanned||'')).toLowerCase()); return keywords.every(kw => textToSearch.includes(kw)); }
+    return true;
+  });
+  
+  if(!list.length){ grid.innerHTML=`<div class="empty">কোনো বোনাস নেই।</div>`; return; }
+  grid.innerHTML=list.map(b=>{
+    const effCat = getEffectiveCat(b); let cat = gc(b.cat); 
+    if(effCat === 'expired') { cat = {label:'Expired Bonus', ic:'⏳', color:'#ef4444'}; }
+    const txt = (b.title||'') + '\n\n' + (b.content||''); const isExpired = (effCat === 'expired');
+    const periodStyle = isExpired ? `background:var(--red-light);color:var(--red);border-color:rgba(239,68,68,0.3);` : `background:var(--amber-light);border:1px solid rgba(245,158,11,0.3);color:var(--amber-dark);`;
+    const periodHtml = b.period ? `<div class="bc-period" style="${periodStyle}"><span>${isExpired ? '⏳' : '⏰'}</span> ${esc(b.period)}</div>` : '';
+    
+    return `<div class="bc">
+      <div class="bc-bar" style="background:${cat.color}"></div>
+      <div class="bc-body">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:2px;">
+            <div class="bc-tag" style="margin-bottom:6px; color:${cat.color}">${cat.ic} ${cat.label}</div>
+            ${isExpired ? `<div style="background:var(--red); color:#fff; font-family:var(--fm); font-size:10px; font-weight:700; padding:4px 8px; border-radius:var(--radius-xs); letter-spacing:0.05em; text-transform:uppercase; box-shadow:0 2px 5px rgba(239,68,68,0.3);">🚨 EXPIRED BONUS</div>` : ''}
+        </div>
+        <div class="bc-title">${esc(b.title||'')}</div>
+        ${periodHtml}
+        
+        <button class="bc-toggle-btn" onclick="toggleBonusDetails(this)">🔽 বিস্তারিত দেখুন</button>
+        <div class="bc-content-wrap">
+            <div class="bc-content">${formatText(b.content||'')}</div>
+            <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+              <button class="bcp" style="padding:6px 14px; font-size:10.5px; border-radius:100px; cursor:pointer;" onclick="copyTxt(decodeURIComponent('${encodeURIComponent(txt).replace(/'/g, "\\'")}'),this)">📋 কপি বোনাস</button>
+            </div>
+            ${b.shortCanned ? `
+            <div style="margin-top:12px; padding:10px; background:var(--surface2); border:1px dashed var(--border2); border-radius:var(--radius-xs);">
+                <div style="font-size:11px; font-weight:700; color:var(--primary); margin-bottom:8px; display:flex; align-items:center;"><span>📌 Short Canned</span></div>
+                <div style="font-size:13.5px; color:var(--text-muted); line-height:1.7; white-space:pre-wrap;">${formatText(b.shortCanned)}</div>
+                <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+                  <button class="bcp" style="padding:6px 14px; font-size:10.5px; border-radius:100px; cursor:pointer;" onclick="copyTxt(decodeURIComponent('${encodeURIComponent(b.shortCanned).replace(/'/g, "\\'")}'),this)">📋 কপি CANNED</button>
+                </div>
+            </div>` : ''}
+        </div>
+      </div>
+      <div class="bc-foot">
+        <button class="bcf ${isFav('bonus', b.id)?'active':''}" onclick="toggleFav('bonus', ${b.id})">${isFav('bonus', b.id)?'⭐':'☆'}</button>
+        <div style="flex-grow: 1;"></div>
+        ${isAdmin?`<button class="bce" onclick="showEditBonus(${b.id})">✏️</button><button class="bcd" onclick="askDel('bonus',${b.id})">🗑️</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAll(){
+  renderNavTabs();
+  renderStats();
+  renderCG();
+  renderBonuses();
+  if(curPage && curPage.startsWith('custom_')) {
+      renderCustomPage(curPage.replace('custom_', ''));
+  }
+}
+function setcat(id){activeCat=id;renderAll();}
+
+function showAddBonus(){
+  document.getElementById('b-eid').value=''; document.getElementById('b-title').value=''; document.getElementById('b-period').value=''; document.getElementById('b-keywords').value=''; document.getElementById('b-content').value=''; document.getElementById('b-short-canned').value='';
+  document.getElementById('b-cat').innerHTML=cats.map(c=>`<option value="${c.id}">${c.ic} ${c.label}</option>`).join(''); sm('md-bonus');
+}
+function showEditBonus(id){
+  const b=bonuses.find(x=>x.id===id); if(!b) return;
+  document.getElementById('b-eid').value=b.id; document.getElementById('b-title').value=b.title||''; document.getElementById('b-period').value=b.period||''; document.getElementById('b-keywords').value=b.keywords||''; document.getElementById('b-content').value=b.content||''; document.getElementById('b-short-canned').value=b.shortCanned||'';
+  document.getElementById('b-cat').innerHTML=cats.map(c=>`<option value="${c.id}"${c.id===b.cat?' selected':''}>${c.ic} ${c.label}</option>`).join(''); sm('md-bonus');
+}
+function saveBonus(){
+  const title=document.getElementById('b-title').value; const cat=document.getElementById('b-cat').value; const period=document.getElementById('b-period').value; const keywords=document.getElementById('b-keywords').value; const content=document.getElementById('b-content').value; const shortCanned=document.getElementById('b-short-canned').value; const eid=document.getElementById('b-eid').value;
+  if(eid){ const i=bonuses.findIndex(b=>b.id===parseInt(eid)); if(i!==-1) bonuses[i]={...bonuses[i],title,cat,period,keywords,content,shortCanned}; } else { bonuses.unshift({id:Date.now(),title,cat,period,keywords,content,shortCanned}); }
+  sd('bonus'); hm('md-bonus'); renderAll();
+}
+
+// --- CALCULATOR PAGE ---
+let activeCalcTab = 'ws';
+function fmt(n){ return n===0?'৳0':'৳'+Math.round(n).toLocaleString('en-IN'); }
+function fmtExact(n){ return parseFloat(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+const tiers={ ws:[{max:150000,rate:0.04,label:'4%'},{max:300000,rate:0.05,label:'5%'},{max:Infinity,rate:0.06,label:'6%'}], wa:[{max:150000,rate:0.04,label:'4%'},{max:300000,rate:0.05,label:'5%'},{max:Infinity,rate:0.06,label:'6%'}], d:[{max:50000,rate:0.03,label:'3%'},{max:100000,rate:0.04,label:'4%'},{max:Infinity,rate:0.05,label:'5%'}] };
+const typeTexts={ ws:'প্রতি বুধবার রাত ১০:০০ থেকে পরের বুধবার রাত ০৯:৫৯ পর্যন্ত যেকোনো স্লট, ফিশিং, লটারি এবং ক্র্যাশ গেমে নিট লসের উপর এই বোনাস টি দেওয়া হয় প্রতি বৃহস্পতিবার দুপুর ১২:৩০ এর মধ্যে। ', wa:'প্রতি বুধবার রাত ১০:০০ থেকে পরের বুধবার রাত ০৯:৫৯ পর্যন্ত সকল গেমে মোট নিট লসের উপর এই বোনাস টি দেওয়া হয় প্রতি বৃহস্পতিবার দুপুর ১২:৩০ এর মধ্যে। ', d:'প্রতিদিন রাত ১০:০০ থেকে পরের দিন রাত ০৯:৫৯ পর্যন্ত যেকোনো স্লট, ফিশিং, লটারি এবং ক্র্যাশ গেমে নিট লসের উপর এই বোনাস টি দেওয়া হয় পরের দিন দুপুর ১২:৩০ এর মধ্যে। ' };
+function getTier(p,n){ const t=tiers[p]; for(let i=0;i<t.length;i++) if(n<=t[i].max) return{...t[i],idx:i+1}; return null; }
+
+function calc(prefix){
+  const loss=parseFloat(document.getElementById(prefix+'-loss').value)||0; const prev=parseFloat(document.getElementById(prefix+'-prev').value)||0; const net=Math.max(0,loss-prev); const tier=net>0?getTier(prefix,net):null;
+  const rawBonus=tier?net*tier.rate:0; const bonus=rawBonus<10?0:rawBonus;
+  
+  document.getElementById(prefix+'-net').textContent=fmt(net);
+  const rateEl=document.getElementById(prefix+'-rate'); if(tier){rateEl.textContent=tier.label;rateEl.classList.remove('inactive');} else{rateEl.textContent='—';rateEl.classList.add('inactive');}
+  document.getElementById(prefix+'-bonus').textContent=fmt(bonus);
+  const bigEl=document.getElementById(prefix+'-big'); bigEl.textContent=fmt(bonus); bigEl.classList.toggle('zero',bonus===0);
+  
+  const descEl=document.getElementById(prefix+'-desc');
+  if(bonus>0&&tier) descEl.textContent=fmt(net)+' × '+tier.label+' = '+fmt(bonus)+' ক্যাশব্যাক'; else if(loss>0&&bonus===0&&rawBonus>0) descEl.textContent='ন্যূনতম পে-আউট ৳১০ এর নিচে'; else descEl.textContent='লস এন্টার করুন হিসাব দেখতে';
+  for(let i=1;i<=3;i++){const r=document.getElementById(prefix+'-t'+i);if(r)r.classList.toggle('active-tier',tier&&tier.idx===i);}
+  genMessage(prefix, loss, net, tier, bonus);
+}
+
+function genMessage(prefix, grossLoss, net, tier, bonus){
+  const preview=document.getElementById('calc-msg-preview');
+  if(!prefix||!grossLoss||grossLoss<=0||!tier||bonus<=0){ preview.innerHTML='<span class="empty-state">উপরে লস পরিমাণ দিন...</span>'; preview.dataset.plain=''; return; }
+  const prev = grossLoss - net; const grossStr = fmtExact(grossLoss); const prevStr = fmtExact(prev); const netStr = fmtExact(net); const bonusStr = fmtExact(bonus); const rateStr = tier.label; const intro = typeTexts[prefix];
+  let plain, html;
+  if (prev > 0) {
+    plain = intro + 'আপনার টোটাল লস ছিল ' + grossStr + ' টাকা। অন্যান্য বোনাস থেকে প্রাপ্ত এমাউন্ট ' + prevStr + ' টাকা। টোটাল নেট লস - ' + netStr + ' টাকা। এই টাকার ' + rateStr + ' ' + bonusStr + ' টাকা আপনি লস বোনাস পেয়েছেন স্যার। ধন্যবাদ।';
+    html = intro + 'আপনার টোটাল লস ছিল <span class="highlight-loss">' + grossStr + ' টাকা</span>। অন্যান্য বোনাস থেকে প্রাপ্ত এমাউন্ট <span class="highlight-rate">' + prevStr + ' টাকা</span>। টোটাল নেট লস - <span class="highlight-loss">' + netStr + ' টাকা</span>। এই টাকার <span class="highlight-rate">' + rateStr + '</span> <span class="highlight-bonus">' + bonusStr + ' টাকা</span> আপনি লস বোনাস পেয়েছেন স্যার। ধন্যবাদ।';
+  } else {
+    plain = intro + 'আপনার টোটাল লস ছিল ' + netStr + ' টাকা। এই টাকার ' + rateStr + ' ' + bonusStr + ' টাকা আপনি লস বোনাস পেয়েছেন স্যার। ধন্যবাদ।';
+    html = intro + 'আপনার টোটাল লস ছিল <span class="highlight-loss">' + netStr + ' টাকা</span>। এই টাকার <span class="highlight-rate">' + rateStr + '</span> <span class="highlight-bonus">' + bonusStr + ' টাকা</span> আপনি লস বোনাস পেয়েছেন স্যার। ধন্যবাদ।';
+  }
+  preview.innerHTML = html; preview.dataset.plain = plain;
+}
+function copyCalcMsg(){ const preview=document.getElementById('calc-msg-preview'); const text=preview.dataset.plain; if(!text) return; originalCopyTxt(text, document.getElementById('copy-calc-btn')); }
+
+function switchCalcTab(id,btn){
+  document.querySelectorAll('.calc-card .panel').forEach(p=>p.classList.remove('active')); document.querySelectorAll('.calc-tab-btn').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active'); btn.classList.add('active'); activeCalcTab=id;
+  const lossEl=document.getElementById(id+'-loss'); if(lossEl&&lossEl.value) calc(id); else{ const p=document.getElementById('calc-msg-preview'); p.innerHTML='<span class="empty-state">উপরে লস পরিমাণ দিন...</span>'; p.dataset.plain=''; }
+}
+
+// --- CANNED PAGE ---
+function setCannedCat(id){ activeCannedCat=id; renderCanned(); }
+function renderCanned(){
+  const ccgrid = document.getElementById('ccgrid'); const allCCats = [{id:'all', label:'সব Canned', ic:'📋', color:'#ff3d9a'}, ...cannedCatList];
+  ccgrid.innerHTML = allCCats.map(c => { const cnt = c.id === 'all' ? cannedMsgs.length : cannedMsgs.filter(x => (x.cat||'general') === c.id).length; return `<button class="cb ${activeCannedCat===c.id?'active':''}" style="--cc:${c.color}" onclick="setCannedCat('${c.id}')">${c.ic} ${c.label}<span class="cn">${cnt}</span></button>`; }).join('');
+  const grid = document.getElementById('cngrid'); const rawQ = (document.getElementById('csinput')?.value || '').toLowerCase().trim(); const q = normalizeForSearch(rawQ); const keywords = q.split(/\s+/);
+  let list = cannedMsgs.filter(c => { const cCat = c.cat || 'general'; if(activeCannedCat !== 'all' && cCat !== activeCannedCat) return false; const txt = curLang === 'EN' && c.msgEn ? c.msgEn : c.msg; if(q) { const textToSearch = normalizeForSearch(((c.title||'') + ' ' + (txt||'')).toLowerCase()); return keywords.every(kw => textToSearch.includes(kw)); } return true; });
+  if(!list.length){ grid.innerHTML=`<div class="empty">কোনো Canned মেসেজ নেই।</div>`; return; }
+  grid.innerHTML=list.map(c=>{
+    const cCatInfo = gCc(c.cat || 'general'); const displayMsg = curLang === 'EN' && c.msgEn ? c.msgEn : c.msg;
+    return `<div class="cn-card"><div class="cn-bar" style="background:${cCatInfo.color}"></div><div class="cn-body"><div class="cn-tag" style="color:${cCatInfo.color};border-color:${cCatInfo.color}40;">${cCatInfo.ic} ${cCatInfo.label}</div><div class="cn-title">${esc(c.title||'')}</div><div class="cn-msg">${formatText(displayMsg||'')}</div></div><div class="cn-foot"><div class="cn-foot-left"><button class="bcf ${isFav('canned', c.id)?'active':''}" onclick="toggleFav('canned', ${c.id})">${isFav('canned', c.id)?'⭐':'☆'}</button><button class="bcp" onclick="copyTxt(decodeURIComponent('${encodeURIComponent(displayMsg).replace(/'/g, "\\'")}'),this)">📋 কপি</button></div><div class="cn-foot-right">${isAdmin?`<button class="bce" onclick="showEditCanned(${c.id})">✏️</button><button class="bcd" onclick="askDel('canned',${c.id})">🗑️</button>`:''}</div></div></div>`;
+  }).join('');
+}
+
+function showAddCanned(){ document.getElementById('cn-eid').value=''; document.getElementById('cn-title').value=''; document.getElementById('cn-cat').value='general'; document.getElementById('cn-msg').value=''; document.getElementById('cn-msg-en').value=''; sm('md-canned'); }
+function showEditCanned(id){ const c=cannedMsgs.find(x=>x.id===id); if(!c) return; document.getElementById('cn-eid').value=c.id; document.getElementById('cn-title').value=c.title||''; document.getElementById('cn-cat').value=c.cat || 'general'; document.getElementById('cn-msg').value=c.msg||''; document.getElementById('cn-msg-en').value=c.msgEn||''; sm('md-canned'); }
+function saveCanned(){ const title = document.getElementById('cn-title').value; const cat = document.getElementById('cn-cat').value; const msg = document.getElementById('cn-msg').value; const msgEn = document.getElementById('cn-msg-en').value; const eid = document.getElementById('cn-eid').value; if(eid){ const i=cannedMsgs.findIndex(c=>c.id===parseInt(eid)); if(i!==-1) cannedMsgs[i]={...cannedMsgs[i],title,cat,msg,msgEn}; } else { cannedMsgs.unshift({id:Date.now(),title,cat,msg,msgEn}); } sd('canned'); hm('md-canned'); renderCanned(); }
+
+// --- SOP PAGE ---
+function setSopCat(id){ activeSopCat=id; renderSOP(); }
+function renderSOP(){
+  const ccgrid = document.getElementById('sopcgrid'); const allSCats = [{id:'all', label:'সব SOP', ic:'📚', color:'#3b82f6'}, ...sopCats];
+  ccgrid.innerHTML = allSCats.map(c => { const cnt = c.id === 'all' ? sops.length : sops.filter(x => x.cat === c.id).length; return `<button class="cb ${activeSopCat===c.id?'active':''}" style="--cc:${c.color}" onclick="setSopCat('${c.id}')">${c.ic} ${c.label}<span class="cn">${cnt}</span></button>`; }).join('');
+  const grid = document.getElementById('sopgrid'); const rawQ = (document.getElementById('sopsinput')?.value || '').toLowerCase().trim(); const q = normalizeForSearch(rawQ); const keywords = q.split(/\s+/);
+  let list = sops.filter(s => { if(activeSopCat !== 'all' && s.cat !== activeSopCat) return false; const txt = curLang === 'EN' && s.descEn ? s.descEn : s.desc; if(q) { const textToSearch = normalizeForSearch(((s.title||'') + ' ' + (txt||'')).toLowerCase()); return keywords.every(kw => textToSearch.includes(kw)); } return true; });
+  if(!list.length){ grid.innerHTML=`<div class="empty">কোনো SOP নেই।</div>`; return; }
+  grid.innerHTML=list.map(s=>{
+    const cCatInfo = getSopCat(s.cat); const displayMsg = curLang === 'EN' && s.descEn ? s.descEn : s.desc;
+    return `<div class="cn-card"><div class="cn-bar" style="background:${cCatInfo.color}"></div><div class="cn-body"><div class="cn-tag" style="color:${cCatInfo.color};border-color:${cCatInfo.color}40;">${cCatInfo.ic} ${cCatInfo.label}</div><div class="cn-title">${esc(s.title||'')}</div><div class="cn-msg">${formatText(displayMsg||'')}</div></div><div class="cn-foot"><div class="cn-foot-left"><button class="bcf ${isFav('sop', s.id)?'active':''}" onclick="toggleFav('sop', ${s.id})">${isFav('sop', s.id)?'⭐':'☆'}</button><button class="bcp" onclick="copyTxt(decodeURIComponent('${encodeURIComponent(displayMsg).replace(/'/g, "\\'")}'),this)">📋 কপি</button></div><div class="cn-foot-right">${isAdmin?`<button class="bce" onclick="showEditSop(${s.id})">✏️</button><button class="bcd" onclick="askDel('sop',${s.id})">🗑️</button>`:''}</div></div></div>`;
+  }).join('');
+}
+function showAddSop(){ document.getElementById('sop-eid').value=''; document.getElementById('sop-title').value=''; document.getElementById('sop-cat').innerHTML = sopCats.map(c=>`<option value="${c.id}">${c.ic} ${c.label}</option>`).join(''); document.getElementById('sop-desc').value=''; document.getElementById('sop-desc-en').value=''; sm('md-sop'); }
+function showEditSop(id){ const s=sops.find(x=>x.id===id); if(!s) return; document.getElementById('sop-eid').value=s.id; document.getElementById('sop-title').value=s.title||''; document.getElementById('sop-cat').innerHTML = sopCats.map(c=>`<option value="${c.id}" ${c.id===s.cat?'selected':''}>${c.ic} ${c.label}</option>`).join(''); document.getElementById('sop-desc').value=s.desc||''; document.getElementById('sop-desc-en').value=s.descEn||''; sm('md-sop'); }
+function saveSop(){ const title = document.getElementById('sop-title').value; const cat = document.getElementById('sop-cat').value; const desc = document.getElementById('sop-desc').value; const descEn = document.getElementById('sop-desc-en').value; const eid = document.getElementById('sop-eid').value; if(eid){ const i=sops.findIndex(x=>x.id===parseInt(eid)); if(i!==-1) sops[i]={...sops[i],title,cat,desc,descEn}; } else{ sops.unshift({id:Date.now(),title,cat,desc,descEn}); } sd('sop'); hm('md-sop'); renderSOP(); }
+
+// --- FAVORITES PAGE ---
+function renderFavs() {
+    const grid = document.getElementById('favgrid'); let html = ''; let count = 0;
+    bonuses.filter(b => isFav('bonus', b.id)).forEach(b => { count++; const cat=gc(b.cat); const txt = (b.title||'') + '\n\n' + (b.content||''); html += `<div class="cn-card"><div class="cn-bar" style="background:${cat.color}"></div><div class="cn-body"><div class="cn-tag" style="color:${cat.color};border-color:${cat.color}40;">${cat.ic} Bonus</div><div class="cn-title">${esc(b.title||'')}</div><div class="cn-msg">${formatText(b.content||'')}</div></div><div class="cn-foot"><div class="cn-foot-left"><button class="bcf active" onclick="toggleFav('bonus', ${b.id})">⭐</button><button class="bcp" onclick="copyTxt(decodeURIComponent('${encodeURIComponent(txt).replace(/'/g, "\\'")}'),this)">📋 কপি বোনাস</button></div></div></div>`; });
+    cannedMsgs.filter(c => isFav('canned', c.id)).forEach(c => { count++; const cat=gCc(c.cat || 'general'); const displayMsg = curLang === 'EN' && c.msgEn ? c.msgEn : c.msg; html += `<div class="cn-card"><div class="cn-bar" style="background:${cat.color}"></div><div class="cn-body"><div class="cn-tag" style="color:${cat.color};border-color:${cat.color}40;">${cat.ic} Canned</div><div class="cn-title">${esc(c.title||'')}</div><div class="cn-msg">${formatText(displayMsg||'')}</div></div><div class="cn-foot"><div class="cn-foot-left"><button class="bcf active" onclick="toggleFav('canned', ${c.id})">⭐</button><button class="bcp" onclick="copyTxt(decodeURIComponent('${encodeURIComponent(displayMsg).replace(/'/g, "\\'")}'),this)">📋 কপি</button></div></div></div>`; });
+    sops.filter(s => isFav('sop', s.id)).forEach(s => { count++; const cat=getSopCat(s.cat); const displayMsg = curLang === 'EN' && s.descEn ? s.descEn : s.desc; html += `<div class="cn-card"><div class="cn-bar" style="background:${cat.color}"></div><div class="cn-body"><div class="cn-tag" style="color:${cat.color};border-color:${cat.color}40;">${cat.ic} SOP</div><div class="cn-title">${esc(s.title||'')}</div><div class="cn-msg">${formatText(displayMsg||'')}</div></div><div class="cn-foot"><div class="cn-foot-left"><button class="bcf active" onclick="toggleFav('sop', ${s.id})">⭐</button><button class="bcp" onclick="copyTxt(decodeURIComponent('${encodeURIComponent(displayMsg).replace(/'/g, "\\'")}'),this)">📋 কপি</button></div></div></div>`; });
+    if(count === 0) grid.innerHTML = `<div class="empty">কোনো ফেভারিট আইটেম নেই। <br>অন্যান্য পেজ থেকে <b>☆</b> বাটনে ক্লিক করে এখানে সেভ করুন।</div>`; else grid.innerHTML = html;
+}
+
+function showSopCatManager(){ renderSopCatList(); resetSopCatForm(); sm('md-sop-cat-manager'); }
+function renderSopCatList(){
+  const container = document.getElementById('sop-cat-list-container');
+  if(!sopCats.length) container.innerHTML=`<div class="empty" style="padding:1rem;">কোনো ক্যাটাগরি নেই।</div>`;
+  else container.innerHTML = sopCats.map(c => `<div class="cat-li"><div class="cat-li-left"><div class="cat-li-dot" style="background:${c.color}"></div><div style="font-size:18px;">${c.ic}</div><div class="cat-li-text">${c.label}</div></div><div class="cat-li-actions"><button class="c-btn" onclick="editSopCat('${c.id}')">✏️</button><button class="c-btn del" onclick="askDel('sopcat','${c.id}')">🗑️</button></div></div>`).join('');
+  renderSopColorSwatches();
+}
+function renderSopColorSwatches(){ document.getElementById('sop-cm-colors').innerHTML = PRESET_COLORS.map(col => `<div class="c-swatch ${selectedCatColor === col ? 'active' : ''}" style="background:${col};" onclick="selectSopCatColor('${col}')"></div>`).join(''); }
+function selectSopCatColor(col){ selectedCatColor = col; renderSopColorSwatches(); }
+function resetSopCatForm(){ document.getElementById('sop-cm-eid').value = ''; document.getElementById('sop-cm-name').value = ''; document.getElementById('sop-cm-icon').value = ''; selectedCatColor = PRESET_COLORS[0]; renderSopColorSwatches(); }
+function editSopCat(id){ const c = sopCats.find(x => x.id === id); if(!c) return; document.getElementById('sop-cm-eid').value = c.id; document.getElementById('sop-cm-name').value = c.label; document.getElementById('sop-cm-icon').value = c.ic; selectedCatColor = PRESET_COLORS.includes(c.color) ? c.color : PRESET_COLORS[0]; renderSopColorSwatches(); }
+function saveSopCatManager(){
+  const label = document.getElementById('sop-cm-name').value.trim(); const ic = document.getElementById('sop-cm-icon').value.trim() || '📁'; const color = selectedCatColor; const eid = document.getElementById('sop-cm-eid').value;
+  if(!label) return toast("ক্যাটাগরির নাম দিন!");
+  if(eid){ const i = sopCats.findIndex(c => c.id === eid); if(i !== -1) sopCats[i] = { ...sopCats[i], label, ic, color }; } else { const id = label.toLowerCase().replace(/\s+/g, '-'); if(sopCats.find(c => c.id === id)) return toast("এই নামের ক্যাটাগরি ইতিমধ্যে আছে!"); sopCats.push({ id, label, ic, color }); }
+  sd('core'); renderSOP(); renderSopCatList(); resetSopCatForm(); toast("সংরক্ষিত হয়েছে!");
+}
+
+// --- LOSS PAGE RENDER ---
+function renderLoss(){
+  const container=document.getElementById('loss-sections-container'); container.innerHTML='';
+  LOSS_SECTIONS.forEach(sec=>{
+    const msgs=lossMsgs[sec.id]||[];
+    let reasonsHtml=sec.reasons.map((r,i)=>{
+      const msgList=msgs.filter(m=>m.rIdx===i);
+      const prefillKey=`${sec.id}-${i}`;
+      const prefillMsg = PREFILLED_LOSS[prefillKey] || '';
+      const allMsgs = msgList.length > 0 ? msgList : [{id:'pre-'+prefillKey, rIdx:i, msg:prefillMsg, prefilled:true}];
+      
+      return `<div style="margin-bottom:1.25rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <div style="font-size:13px;font-weight:700;color:var(--red);">${esc(r.title)}</div>
+            ${isAdmin?`<button class="btn btn-g" style="padding:4px 10px;font-size:11px;" onclick="showAddLM('${sec.id}',${i},'${esc(r.title)}')">➕ মেসেজ</button>`:''}
+          </div>
+          ${allMsgs.map(m=>`
+            <div class="lm-card" style="margin-bottom:8px;">
+              <div class="lm-body"><div class="lm-text">${formatText(m.msg||'')}</div></div>
+              <div class="lm-foot">
+                <button class="bcp" onclick="copyTxt(decodeURIComponent('${encodeURIComponent(m.msg).replace(/'/g, "\\'")}'),this)">📋 কপি</button>
+                ${isAdmin && !m.prefilled ?`<button class="bce" onclick="showEditLM('${sec.id}',${i},'${m.id}')">✏️</button><button class="bcd" onclick="askDel('lmsg','${m.id}','${sec.id}',${i})">🗑️</button>`:''}
+              </div>
+            </div>`).join('')}
+        </div>`;
+    }).join('');
+    const secDiv=document.createElement('div'); secDiv.className='loss-section';
+    secDiv.innerHTML=`<div class="loss-section-title" style="color:${sec.color};margin-bottom:1rem;">${sec.icon} ${sec.title}</div>${reasonsHtml}`;
+    container.appendChild(secDiv);
+  });
+}
+function showAddLM(secId,rIdx,rTitle){ document.getElementById('lm-eid').value=''; document.getElementById('lm-sec').value=secId+'|'+rIdx; document.getElementById('lm-msg').value=''; sm('md-lmsg'); }
+function showEditLM(secId,rIdx,msgId){ const msgs=lossMsgs[secId]||[]; const m=msgs.find(x=>x.id===msgId); if(!m) return; document.getElementById('lm-eid').value=msgId; document.getElementById('lm-sec').value=secId+'|'+rIdx; document.getElementById('lm-msg').value=m.msg||''; sm('md-lmsg'); }
+function saveLM(){
+  const msg=document.getElementById('lm-msg').value; const secRaw=document.getElementById('lm-sec').value.split('|'); const secId=secRaw[0], rIdx=parseInt(secRaw[1]); const eid=document.getElementById('lm-eid').value;
+  if(!lossMsgs[secId]) lossMsgs[secId]=[];
+  if(eid){ const i=lossMsgs[secId].findIndex(m=>m.id===eid); if(i!==-1) lossMsgs[secId][i]={...lossMsgs[secId][i],msg}; } else { lossMsgs[secId].push({id:'lm'+Date.now(),rIdx,msg}); }
+  sd('core'); hm('md-lmsg'); renderLoss();
+}
+
+function askDel(type,id,extra,extra2){ document.getElementById('cf-type').value=type; document.getElementById('cf-id').value=id; document.getElementById('cf-sec').value=extra||''; sm('md-confirm'); }
+function doConfirm(){
+  const type=document.getElementById('cf-type').value; const id=document.getElementById('cf-id').value; const sec=document.getElementById('cf-sec').value;
+  if(type==='bonus') bonuses=bonuses.filter(p=>p.id!==parseInt(id));
+  else if(type==='canned') cannedMsgs=cannedMsgs.filter(c=>c.id!==parseInt(id));
+  else if(type==='sop') sops=sops.filter(x=>x.id!==parseInt(id));
+  else if(type==='lmsg'&&sec) if(lossMsgs[sec]) lossMsgs[sec]=lossMsgs[sec].filter(m=>m.id!==id);
+  else if(type==='category') { cats=cats.filter(c=>c.id!==id); bonuses=bonuses.filter(b=>b.cat!==id); }
+  else if(type==='sopcat') { sopCats=sopCats.filter(c=>c.id!==id); sops=sops.filter(x=>x.cat!==id); }
+  else if(type==='customtab') { customTabs=customTabs.filter(x=>x.id!==id); }
+  
+  if(type==='bonus')    { sdBonus(); }
+  else if(type==='canned')   { sdCanned(); }
+  else if(type==='sop')      { sdSop(); }
+  else if(type==='lmsg')     { sdCore(); }
+  else if(type==='category') { sdCore(); sdBonus(); }
+  else if(type==='sopcat')   { sdCore(); sdSop(); }
+  else if(type==='customtab'){ sdCore(); }
+  
+  hm('md-confirm');
+  
+  if(type==='bonus') renderAll(); 
+  else if(type==='canned') renderCanned(); 
+  else if(type==='sop') renderSOP();
+  else if(type==='loss') renderLoss(); 
+  else if(type==='category') { renderAll(); if(!document.getElementById('md-cat-manager').classList.contains('hidden')) renderCatList(); }
+  else if(type==='sopcat') { renderSOP(); if(!document.getElementById('md-sop-cat-manager').classList.contains('hidden')) renderSopCatList(); }
+  else if(type==='customtab') { if(curPage === 'custom_' + id) { goPage('bonus'); } else { renderAll(); } }
+}
+
+// --- SECURE FIREBASE AUTHENTICATION ---
+function showLogin() { document.getElementById('lemail').value = ''; document.getElementById('lpass').value = ''; sm('md-login'); }
+function doLogin() {
+  const email = document.getElementById('lemail').value.trim(); const pass = document.getElementById('lpass').value;
+  if(!email || !pass) return toast("ইমেইল এবং পাসওয়ার্ড দিন!");
+  auth.signInWithEmailAndPassword(email, pass).then((userCredential) => { hm('md-login'); toast("লগইন সফল হয়েছে!"); }).catch((error) => { toast("Error: " + error.message); });
+}
+function logoutA() { auth.signOut().then(() => { toast("লগআউট সফল হয়েছে!"); }).catch((error) => { toast("লগআউট করতে সমস্যা হয়েছে!"); }); }
+
+auth.onAuthStateChanged((user) => {
+  if (user) { isAdmin = true; document.body.classList.add('amode'); } 
+  else { isAdmin = false; document.body.classList.remove('amode'); }
+  _authReady = true;
+  _tryRenderAfterReady();
+});
+
+function sm(id){document.getElementById(id).classList.remove('hidden');}
+function hm(id){document.getElementById(id).classList.add('hidden');}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.innerHTML=`<span>${msg}</span>`;document.body.appendChild(t);setTimeout(()=>{t.remove()},3000);}
+
+// Boot the system
+loadFirebaseData();
+</script>
+</body>
+</html>
